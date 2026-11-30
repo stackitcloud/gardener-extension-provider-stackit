@@ -322,6 +322,35 @@ ExecStart=/opt/bin/update-resolv-conf.sh
 	})
 }
 
+// EnsureAdditionalProvisionUnits ensures that additional required system units are added to the provision OperatingSystemConfig.
+func (e *ensurer) EnsureAdditionalProvisionUnits(_ context.Context, _ gcontext.GardenContext, newObj, _ *[]extensionsv1alpha1.Unit) error {
+	e.addAdditionalProvisionUnitsForEtcHosts(newObj)
+	return nil
+}
+
+func (e *ensurer) addAdditionalProvisionUnitsForEtcHosts(newUnit *[]extensionsv1alpha1.Unit) {
+	customUnitContent := `[Unit]
+Description=Ensure node hostname resolves to its primary IP in /etc/hosts
+After=network-online.target
+Wants=network-online.target
+Before=gardener-node-init.service gardener-node-agent.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/bin/ensure-etc-hosts.sh
+
+[Install]
+WantedBy=multi-user.target
+`
+
+	extensionswebhook.AppendUniqueUnit(newUnit, extensionsv1alpha1.Unit{
+		Name:    "ensure-etc-hosts.service",
+		Enable:  new(true),
+		Content: &customUnitContent,
+	})
+}
+
 func (e *ensurer) EnsureAdditionalProvisionFiles(ctx context.Context, gctx gcontext.GardenContext, newObj, _ *[]extensionsv1alpha1.File) error {
 	cluster, err := gctx.GetCluster(ctx)
 	if err != nil {
@@ -332,7 +361,36 @@ func (e *ensurer) EnsureAdditionalProvisionFiles(ctx context.Context, gctx gcont
 			return err
 		}
 	}
+	e.addAdditionalProvisionFilesForEtcHosts(newObj)
 	return nil
+}
+
+func (e *ensurer) addAdditionalProvisionFilesForEtcHosts(newObj *[]extensionsv1alpha1.File) {
+	const script = `#!/bin/sh
+
+hostname="$(hostname)"
+node_ip="$(ip -4 -o addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 | head -n1)"
+
+if [ -z "$node_ip" ] || [ -z "$hostname" ]; then
+  echo "failed to determine node IP ($node_ip) or hostname ($hostname)" >&2
+  exit 0
+fi
+
+sed -i "/[[:space:]]${hostname}\([[:space:]]\|$\)/d" /etc/hosts 2>/dev/null
+echo "$node_ip $hostname" >> /etc/hosts
+`
+
+	file := extensionsv1alpha1.File{
+		Path:        "/opt/bin/ensure-etc-hosts.sh",
+		Permissions: new(int32(0o755)),
+		Content: extensionsv1alpha1.FileContent{
+			Inline: &extensionsv1alpha1.FileContentInline{
+				Encoding: "",
+				Data:     script,
+			},
+		},
+	}
+	*newObj = extensionswebhook.EnsureFileWithPath(*newObj, file)
 }
 
 // EnsureAdditionalFiles ensures that additional required system files are added.
