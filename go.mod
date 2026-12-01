@@ -33,7 +33,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.0
 	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.0
 	github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.0
-	github.com/stackitcloud/stackit-sdk-go/services/serviceaccount v0.22.0
+	github.com/stackitcloud/stackit-sdk-go/services/serviceaccount v0.22.1
 	go.uber.org/atomic v1.12.0
 	go.uber.org/mock v0.6.0
 	k8s.io/api v0.37.2
@@ -124,7 +124,7 @@ require (
 	github.com/go-test/deep v1.1.1 // indirect
 	github.com/gobwas/glob v0.2.3 // indirect
 	github.com/gofrs/uuid/v5 v5.5.1 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/google/btree v1.1.3 // indirect
 	github.com/google/cel-go v0.30.0 // indirect
