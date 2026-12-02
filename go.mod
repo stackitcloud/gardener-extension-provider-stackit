@@ -31,7 +31,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.0
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.0
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.0
-	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.0
+	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.1
 	github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.1
 	github.com/stackitcloud/stackit-sdk-go/services/serviceaccount v0.22.1
 	go.uber.org/atomic v1.12.0
