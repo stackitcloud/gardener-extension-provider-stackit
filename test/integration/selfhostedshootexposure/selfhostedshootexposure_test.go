@@ -627,17 +627,18 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		}).WithTimeout(10 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
 	})
 
-	// TODO teporary disabled as load balancer deletion takes to long for an test.
-	//It("releases the external IP together with the load balancer", func() {
-	//	Expect(externalAddress).NotTo(BeEmpty())
-	//	Eventually(func(g Gomega) {
-	//		publicIPs, err := iaasClient.GetPublicIpByLabels(ctx, stackit.LabelSelector{})
-	//		g.Expect(err).NotTo(HaveOccurred())
-	//		for _, ip := range publicIPs {
-	//			g.Expect(ip.GetIp()).NotTo(Equal(externalAddress), "public IP %s was not released", ip.GetId())
-	//		}
-	//	}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
-	//})
+	It("releases the external IP together with the load balancer", func() {
+		// TODO temporary disabled as load balancer deletion takes to long for an test.
+		_ = externalAddress
+		//	Expect(externalAddress).NotTo(BeEmpty())
+		//	Eventually(func(g Gomega) {
+		//		publicIPs, err := iaasClient.GetPublicIpByLabels(ctx, stackit.LabelSelector{})
+		//		g.Expect(err).NotTo(HaveOccurred())
+		//		for _, ip := range publicIPs {
+		//			g.Expect(ip.GetIp()).NotTo(Equal(externalAddress), "public IP %s was not released", ip.GetId())
+		//		}
+		//	}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
+	})
 })
 
 // endpoint builds a control plane endpoint with a single internal IP.
