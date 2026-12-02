@@ -616,8 +616,13 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 	It("deletes the load balancer", func() {
 		Eventually(func(g Gomega) {
 			lb, err := lbClient.GetLoadBalancer(ctx, lbName)
-			g.Expect(stackitclient.IgnoreNotFoundError(err)).NotTo(HaveOccurred())
-			g.Expect(lb).To(BeNil())
+			if err != nil {
+				g.Expect(stackitclient.IgnoreNotFoundError(err)).NotTo(HaveOccurred())
+				g.Expect(lb).To(BeNil())
+				return
+			}
+			g.Expect(lb).ToNot(BeNil())
+			g.Expect(lb.Status).To(HaveValue(Equal(loadbalancer.LOADBALANCERSTATUS_STATUS_TERMINATING)))
 		}).WithTimeout(10 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
 	})
 
