@@ -84,7 +84,7 @@ func (fctx *FlowContext) buildReconcileGraph() *flow.Graph {
 
 	_ = fctx.AddTask(g, "ensure router interface",
 		fctx.ensureRouterInterface,
-		shared.Timeout(defaultTimeout), shared.Dependencies(ensureRouter, ensureSubnet))
+		shared.Timeout(defaultLongTimeout), shared.Dependencies(ensureRouter, ensureSubnet))
 
 	ensureSecGroup := fctx.AddTask(g, "ensure security group",
 		fctx.ensureSecGroup,
