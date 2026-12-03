@@ -582,8 +582,8 @@ github.com/stackitcloud/stackit-sdk-go/core v0.27.1 h1:k7SrqqMoHjkvHbx6n6nV3Lt51
 github.com/stackitcloud/stackit-sdk-go/core v0.27.1/go.mod h1:WU1hhxnjXw2EV7CYa1nlEvNpMiRY6CvmIOaHuL3pOaA=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.0 h1:YT/1o6fRLSjBiOoYqX7j1PpppPuRe2TzaAYhavmoTG4=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.0/go.mod h1:1BEa7Q0enW0oWZ3ibGdcYXOeadp0QUR8/A731mciQwU=
-github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.0 h1:I4NJalm+y2hVk+NhK4nCW86U7i8kTkDqF89eFPReaxw=
-github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.0/go.mod h1:J8YJeYIUWqyAh7pFEjOCT/r/hIxQ5iLf9v4Wjr/f8mE=
+github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.1 h1:jAvHOdRXrIemDkQqJ7D0pVL/47y4jKWvO8DCJEKatq4=
+github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.1/go.mod h1:NDKpH6X6xat8kBy64eX8niFJrP0UNyk/Qmmoo0zVZJM=
 github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.0 h1:tOEicEbpcGps3Qk0aIQjriaavVi2F3lfAYri6/bqYE8=
 github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.0/go.mod h1:YWHyORsS+pcXi5u2ogjGLI+xzOmzK2aYNhHa6670ECQ=
 github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.0 h1:WFOUn8EnbMvQC8tuEyB65sVLzA6mXsNTEWOVnQhOoYY=
