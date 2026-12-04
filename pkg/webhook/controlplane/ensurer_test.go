@@ -528,6 +528,58 @@ WantedBy=multi-user.target
 		})
 	})
 
+	Describe("#EnsureAdditionalProvisionUnits", func() {
+		It("should add ensure-etc-hosts.service unit", func() {
+			var (
+				oldUnit = extensionsv1alpha1.Unit{Name: "oldunit"}
+				units   = []extensionsv1alpha1.Unit{oldUnit}
+
+				customUnitContent = `[Unit]
+Description=Ensure node hostname resolves to its primary IP in /etc/hosts
+After=network-online.target
+Wants=network-online.target
+Before=gardener-node-init.service gardener-node-agent.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/bin/ensure-etc-hosts.sh
+
+[Install]
+WantedBy=multi-user.target
+`
+				expectedUnit = extensionsv1alpha1.Unit{
+					Name:    "ensure-etc-hosts.service",
+					Enable:  new(true),
+					Content: &customUnitContent,
+				}
+			)
+
+			ensurer := NewEnsurer(nil, logger)
+			Expect(ensurer.EnsureAdditionalProvisionUnits(ctx, eContextK8s127, &units, nil)).To(Succeed())
+			Expect(units).To(ConsistOf(oldUnit, expectedUnit))
+		})
+	})
+
+	Describe("#EnsureAdditionalProvisionFiles", func() {
+		It("should add /opt/bin/ensure-etc-hosts.sh file", func() {
+			var (
+				oldFile = extensionsv1alpha1.File{Path: "oldpath"}
+				files   = []extensionsv1alpha1.File{oldFile}
+			)
+
+			ensurer := NewEnsurer(nil, logger)
+			Expect(ensurer.EnsureAdditionalProvisionFiles(ctx, eContextK8s127, &files, nil)).To(Succeed())
+			Expect(files).To(HaveLen(2))
+			Expect(files).To(ContainElement(oldFile))
+			Expect(files).To(ContainElement(SatisfyAll(
+				HaveField("Path", Equal("/opt/bin/ensure-etc-hosts.sh")),
+				HaveField("Permissions", HaveValue(Equal(int32(0o755)))),
+				HaveField("Content.Inline.Data", ContainSubstring(`echo "$node_ip $hostname" >> /etc/hosts`)),
+			)))
+		})
+	})
+
 	Describe("#EnsureMachineControllerManagerDeployment", func() {
 		var (
 			ensurer    genericmutator.Ensurer
