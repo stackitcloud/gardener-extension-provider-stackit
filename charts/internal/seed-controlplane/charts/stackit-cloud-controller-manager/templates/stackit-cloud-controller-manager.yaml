@@ -78,6 +78,26 @@ spec:
         - containerPort: {{ .Values.config.metricsPort }}
           name: metrics
           protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            scheme: HTTPS
+            port: {{ .Values.config.port }}
+          successThreshold: 1
+          failureThreshold: 2
+          initialDelaySeconds: 15
+          periodSeconds: 30
+          timeoutSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            scheme: HTTPS
+            port: {{ .Values.config.port }}
+          successThreshold: 1
+          failureThreshold: 2
+          initialDelaySeconds: 10
+          periodSeconds: 15
+          timeoutSeconds: 10
 {{- if .Values.resources }}
         resources:
 {{ toYaml .Values.resources | indent 10 }}
