@@ -150,6 +150,7 @@ var (
 				Objects: []*chart.Object{
 					{Type: &corev1.Service{}, Name: openstack.CloudControllerManagerName},
 					{Type: &appsv1.Deployment{}, Name: openstack.CloudControllerManagerName},
+					{Type: &policyv1.PodDisruptionBudget{}, Name: openstack.CloudControllerManagerName},
 					{Type: &vpaautoscalingv1.VerticalPodAutoscaler{}, Name: openstack.CloudControllerManagerName + "-vpa"},
 				},
 			},
@@ -159,6 +160,7 @@ var (
 				Objects: []*chart.Object{
 					{Type: &appsv1.Deployment{}, Name: openstack.STACKITCloudControllerManagerName},
 					{Type: &corev1.ConfigMap{}, Name: openstack.STACKITCloudControllerManagerName},
+					{Type: &policyv1.PodDisruptionBudget{}, Name: openstack.STACKITCloudControllerManagerName},
 					{Type: &vpaautoscalingv1.VerticalPodAutoscaler{}, Name: openstack.STACKITCloudControllerManagerImageName + "-vpa"},
 				},
 			},
