@@ -30,7 +30,7 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.1
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3
-	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.1
+	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.3
 	github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.1
 	github.com/stackitcloud/stackit-sdk-go/services/serviceaccount v0.22.3
