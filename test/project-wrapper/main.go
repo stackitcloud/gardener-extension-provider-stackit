@@ -57,10 +57,9 @@ func main() {
 	}
 }
 
-func run() error {
+func run() (errs error) {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
-	var errs error
 
 	stackitClient, err := sdk.NewClient()
 	if err != nil {
