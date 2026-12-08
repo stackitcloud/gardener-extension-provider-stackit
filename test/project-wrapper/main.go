@@ -100,6 +100,8 @@ func run() error {
 		}),
 		// also shadow the federated token file
 		"STACKIT_FEDERATED_TOKEN_FILE=/dev/null",
+		// signal to tests that this project is ephemeral and will be deleted after the test run
+		"STACKIT_EPHEMERAL_PROJECT=true",
 		fmt.Sprintf("STACKIT_SERVICE_ACCOUNT_KEY=%s", saKeyJSON),
 		fmt.Sprintf("STACKIT_PROJECT_ID=%s", stackitProjectID),
 	)

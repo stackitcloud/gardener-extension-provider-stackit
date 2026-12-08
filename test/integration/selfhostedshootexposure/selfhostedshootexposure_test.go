@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"time"
 
 	gardenerv1beta1 "github.com/gardener/gardener/pkg/apis/core/v1beta1"
@@ -65,6 +66,7 @@ const (
 var (
 	stackitProjectID      string
 	stackitServiceAccount string
+	ephemeralProject      bool
 	region                = flag.String("region", "eu01", "Region")
 )
 
@@ -105,6 +107,10 @@ var _ = BeforeSuite(func() {
 	var err error
 	stackitProjectID = os.Getenv("STACKIT_PROJECT_ID")
 	stackitServiceAccount = os.Getenv("STACKIT_SERVICE_ACCOUNT_KEY")
+	if val := os.Getenv("STACKIT_EPHEMERAL_PROJECT"); val != "" {
+		ephemeralProject, err = strconv.ParseBool(val)
+		Expect(err).NotTo(HaveOccurred(), "invalid STACKIT_EPHEMERAL_PROJECT value %q", val)
+	}
 
 	credentials := &stackit.Credentials{
 		ProjectID: stackitProjectID,
@@ -206,9 +212,6 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		networkID     string
 		lbName        string
 		exposure      *extensionsv1alpha1.SelfHostedShootExposure
-
-		// externalAddress is recorded while the LB exists, to verify the IP is released on deletion.
-		externalAddress string
 	)
 
 	// getLB fetches the current LB and asserts it exists and carries a version.
@@ -346,6 +349,15 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 			return
 		}
 
+		// In ephemeral projects (e.g. CI via project-wrapper), project deletion tears down all
+		// remaining STACKIT resources asynchronously, so we don't need to wait on slow LB
+		// deletion or clean up the network.
+		if ephemeralProject {
+			log.Info("Skipping resource cleanup in ephemeral project; project deletion will clean up all resources",
+				"projectID", stackitProjectID, "lbName", lbName, "networkID", networkID)
+			return
+		}
+
 		// Delete the SelfHostedShootExposure CR first so the controller stops reconciling and
 		// recreating the LB.
 		cr := &extensionsv1alpha1.SelfHostedShootExposure{
@@ -354,10 +366,12 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		Expect(client.IgnoreNotFound(c.Delete(ctx, cr))).To(Succeed())
 		Eventually(func() bool {
 			return apierrors.IsNotFound(c.Get(ctx, client.ObjectKeyFromObject(cr), cr))
-		}).WithTimeout(5*time.Minute).WithPolling(pollInterval).Should(BeTrue(), "exposure CR was not deleted")
+		}).WithTimeout(5*time.Minute).WithPolling(pollInterval).Should(BeTrue(),
+			"manual cleanup required: exposure CR was not deleted; check load balancer %q and network %q in project %q",
+			lbName, networkID, stackitProjectID)
 
-		// Safety-net: poll until the LB is fully deleted from STACKIT. Normally the controller's
-		// Delete flow already removed it; this catches orphans from failed runs.
+		// Wait until the LB is fully deleted from STACKIT before deleting the network.
+		// Network deletion fails while the LB still holds ports on it.
 		Eventually(func() error {
 			lb, err := lbClient.GetLoadBalancer(ctx, lbName)
 			if stackitclient.IsNotFound(err) || lb == nil {
@@ -366,18 +380,24 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 			if err != nil {
 				return fmt.Errorf("getting load balancer: %w", err)
 			}
-			log.Info("Cleaning up leftover load balancer", "name", lbName)
-			if delErr := lbClient.DeleteLoadBalancer(ctx, lbName); delErr != nil && !stackitclient.IsNotFound(delErr) {
-				return fmt.Errorf("deleting load balancer: %w", delErr)
+			if lb.Status == nil || *lb.Status != loadbalancer.LOADBALANCERSTATUS_STATUS_TERMINATING {
+				log.Info("Cleaning up leftover load balancer", "name", lbName)
+				if delErr := lbClient.DeleteLoadBalancer(ctx, lbName); delErr != nil && !stackitclient.IsNotFound(delErr) {
+					return fmt.Errorf("deleting load balancer: %w", delErr)
+				}
 			}
-			return fmt.Errorf("load balancer still exists, waiting for deletion")
-		}).WithTimeout(10 * time.Minute).WithPolling(pollInterval).Should(Succeed())
+			return fmt.Errorf("load balancer %q still exists (status=%s), waiting for deletion", lbName, lb.GetStatus())
+		}).WithTimeout(10*time.Minute).WithPolling(pollInterval).Should(Succeed(),
+			"manual cleanup required: load balancer %q did not finish deleting in project %q; delete it and network %q manually",
+			lbName, stackitProjectID, networkID)
 
 		if networkID != "" {
 			log.Info("Cleaning up network", "id", networkID)
 			Eventually(func() error {
-				return iaasClient.DeleteNetwork(ctx, networkID)
-			}).WithTimeout(2 * time.Minute).WithPolling(pollInterval).Should(Succeed())
+				return stackitclient.IgnoreNotFoundError(iaasClient.DeleteNetwork(ctx, networkID))
+			}).WithTimeout(2*time.Minute).WithPolling(pollInterval).Should(Succeed(),
+				"manual cleanup required: failed to delete network %q in project %q; please delete it manually",
+				networkID, stackitProjectID)
 		}
 	})
 
@@ -597,7 +617,6 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		Expect(lb.Options).NotTo(BeNil())
 		Expect(lb.Options.EphemeralAddress).To(HaveValue(BeTrue()))
 		Expect(lb.ExternalAddress).To(HaveValue(Not(BeEmpty())))
-		externalAddress = *lb.ExternalAddress
 	})
 
 	It("deletes the SelfHostedShootExposure", func() {
@@ -614,30 +633,18 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 	})
 
 	It("deletes the load balancer", func() {
+		// STACKIT LB deletion is asynchronous and can take longer than reasonable test timeouts.
+		// Observing STATUS_TERMINATING (or NotFound) proves the controller triggered deletion.
 		Eventually(func(g Gomega) {
 			lb, err := lbClient.GetLoadBalancer(ctx, lbName)
-			// TODO accept for now also a LB in state terminating, because deletion take to long
-			if err != nil {
-				g.Expect(stackitclient.IgnoreNotFoundError(err)).NotTo(HaveOccurred())
+			if stackitclient.IsNotFound(err) {
 				g.Expect(lb).To(BeNil())
 				return
 			}
-			g.Expect(lb).ToNot(BeNil())
+			g.Expect(err).NotTo(HaveOccurred())
+			g.Expect(lb).NotTo(BeNil())
 			g.Expect(lb.Status).To(HaveValue(Equal(loadbalancer.LOADBALANCERSTATUS_STATUS_TERMINATING)))
-		}).WithTimeout(10 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
-	})
-
-	It("releases the external IP together with the load balancer", func() {
-		// TODO temporary disabled as load balancer deletion takes to long for an test.
-		_ = externalAddress
-		//	Expect(externalAddress).NotTo(BeEmpty())
-		//	Eventually(func(g Gomega) {
-		//		publicIPs, err := iaasClient.GetPublicIpByLabels(ctx, stackit.LabelSelector{})
-		//		g.Expect(err).NotTo(HaveOccurred())
-		//		for _, ip := range publicIPs {
-		//			g.Expect(ip.GetIp()).NotTo(Equal(externalAddress), "public IP %s was not released", ip.GetId())
-		//		}
-		//	}).WithTimeout(5 * time.Minute).WithPolling(10 * time.Second).Should(Succeed())
+		}).WithTimeout(2 * time.Minute).WithPolling(pollInterval).Should(Succeed())
 	})
 })
 
