@@ -27,7 +27,7 @@ require (
 	github.com/spf13/pflag v1.1.0
 	github.com/stackitcloud/stackit-sdk-go/core v0.27.2
 	github.com/stackitcloud/stackit-sdk-go/services/alb v0.20.2
-	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.1
+	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.16.3
 	github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.1
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.1
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.1
