@@ -50,7 +50,7 @@ spec:
         - --leader-elect=true
         - --leader-elect-resource-name=stackit-cloud-controller-manager # Must not collide with the lease for OpenStack's cloud controller manager.
         - --concurrent-service-syncs=3
-        - --authorization-always-allow-paths=/metrics
+        - --authorization-always-allow-paths=/healthz,/metrics
         - --cloud-config=/etc/config/cloud.yaml
         - --cluster-name={{ .Values.technicalID }}
         - --metrics-address=:{{ .Values.config.metricsPort }}
@@ -84,20 +84,20 @@ spec:
             scheme: HTTPS
             port: {{ .Values.config.port }}
           successThreshold: 1
-          failureThreshold: 2
+          failureThreshold: 3
           initialDelaySeconds: 15
           periodSeconds: 30
-          timeoutSeconds: 10
+          timeoutSeconds: 2
         readinessProbe:
           httpGet:
-            path: /readyz
+            path: /healthz
             scheme: HTTPS
             port: {{ .Values.config.port }}
           successThreshold: 1
-          failureThreshold: 2
+          failureThreshold: 3
           initialDelaySeconds: 10
           periodSeconds: 15
-          timeoutSeconds: 10
+          timeoutSeconds: 2
 {{- if .Values.resources }}
         resources:
 {{ toYaml .Values.resources | indent 10 }}
