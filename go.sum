@@ -588,8 +588,8 @@ github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.3 h1:M9+gHMO1
 github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.3/go.mod h1:vdnFD5GgaTp60s1kkRuH9+GYZ07V9Ck3HZe5h7z9klU=
 github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3 h1:0BbjMmrj71bVWqTvcD/btjg7/lYT5DYPcHtrqr2zRqA=
 github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3/go.mod h1:RB/Iq7H9mme7qnRVWzYOtP86NLSvPzkCOteuniuin6g=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.3 h1:iQZbz3YYBNYkfQT8ZdJf1ZoIvDGBKjgBQWhcxEOKl5o=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.3/go.mod h1:IlKso6K6Rfh+mcep8glSZeyb35xCXL4loGuy2689nK0=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4 h1:gmFTN9Gn/EVlJpZmmK4sR4Qck/HFbn80ny7rS60BKfg=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.16.4/go.mod h1:ls275Sew3qXlnH9J02ft5Ui3FsLg55SQiyp7cvj2J18=
 github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.3 h1:QwKAzHxyL3pZGsk6ka6lugQep36+peqAkhtPMS0So+A=
 github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.17.3/go.mod h1:SkKTUALEk6nTEqqkGfHI6IAouAFvRgHF5d6rlGneaYM=
 github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.3 h1:q/c+G5MibTCPTxbPpauZlbTpLkRWNdJS2GMT5zn94u0=
