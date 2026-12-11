@@ -146,6 +146,18 @@ var _ = Describe("Options", func() {
 							},
 						},
 					},
+					{
+						Name: "ubuntu",
+						Versions: []gardencorev1beta1.MachineImageVersion{
+							{
+								Version: "24.04",
+								Lifecycle: []gardencorev1beta1.LifecycleStage{
+									{Classification: gardencorev1beta1.ClassificationSupported},
+								},
+								Architectures: []string{v1beta1constants.ArchitectureAMD64},
+							},
+						},
+					},
 				},
 			},
 		}
@@ -166,6 +178,21 @@ var _ = Describe("Options", func() {
 								{
 									Name:         "RegionOne",
 									ID:           "eu01-flatcar-1.1.0",
+									Architecture: new(v1beta1constants.ArchitectureAMD64),
+								},
+							},
+						},
+					},
+				},
+				{
+					Name: "ubuntu",
+					Versions: []stackitv1alpha1.MachineImageVersion{
+						{
+							Version: "24.04",
+							Regions: []stackitv1alpha1.RegionIDMapping{
+								{
+									Name:         "eu01",
+									ID:           "eu01-ubuntu-24.04",
 									Architecture: new(v1beta1constants.ArchitectureAMD64),
 								},
 							},
@@ -316,6 +343,21 @@ var _ = Describe("Options", func() {
 		cloudProfile.Spec.ProviderConfig = &runtime.RawExtension{Raw: cloudProfileConfigBytes}
 
 		Expect(a.DetermineOptions(ctx, bastion, cluster, projectID)).To(HaveField("ImageID", "global-flatcar-image"))
+	})
+
+	It("should prefer bastion.spec.machine over CloudProfile bastion defaults", func() {
+		bastion.Spec.Machine = &extensionsv1alpha1.BastionMachine{
+			Type: "c1i.1",
+			Image: extensionsv1alpha1.BastionMachineImage{
+				Name:    "ubuntu",
+				Version: "24.04",
+			},
+		}
+
+		options, err := a.DetermineOptions(ctx, bastion, cluster, projectID)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(options.MachineType).To(Equal("c1i.1"))
+		Expect(options.ImageID).To(Equal("eu01-ubuntu-24.04"))
 	})
 
 	DescribeTable("customLabelDomain for bastion labels",
