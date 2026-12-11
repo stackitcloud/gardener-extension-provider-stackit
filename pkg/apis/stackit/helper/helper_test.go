@@ -281,6 +281,31 @@ var _ = Describe("Helper", func() {
 		Entry("return fip even if there is a non-constraing fip with better score", []stackitv1alpha1.FloatingPool{{Name: "fip-*", Region: &regionName}, {Name: "fip-1", Region: &regionName, NonConstraining: new(true)}}, "fip-1", regionName, nil, new("fip-*")),
 		Entry("return non-constraing fip as there is no other matching fip", []stackitv1alpha1.FloatingPool{{Name: "nofip-1", Region: &regionName}, {Name: "fip-1", Region: &regionName, NonConstraining: new(true)}}, "fip-1", regionName, nil, new("fip-1")),
 	)
+
+	Describe("KnownCodes", func() {
+		Describe("ErrorInfraDependencies", func() {
+			matchFn := KnownCodes[gardencorev1beta1.ErrorInfraDependencies]
+
+			It("should match conflict errors", func() {
+				Expect(matchFn("Conflict")).To(BeTrue())
+			})
+
+			It("should match SubnetInUse error", func() {
+				msg := `Expected HTTP response code [204] when accessing [DELETE https://network.../v2.0/subnets/123], but got 409 instead: {"NeutronError": {"message": "Unable to complete operation on subnet 123: One or more ports have an IP allocation from this subnet.", "type": "SubnetInUse", "detail": ""}}`
+				Expect(matchFn(msg)).To(BeTrue())
+			})
+
+			It("should match NetworkInUse error", func() {
+				msg := `Expected HTTP response code [204] when accessing [DELETE https://network.../v2.0/networks/123], but got 409 instead: {"NeutronError": {"message": "There are still ports in use on network 123.", "type": "NetworkInUse", "detail": ""}}`
+				Expect(matchFn(msg)).To(BeTrue())
+			})
+
+			It("should match SecurityGroupInUse error", func() {
+				msg := `Expected HTTP response code [204] when accessing [DELETE https://network.../v2.0/security-groups/123], but got 409 instead: {"NeutronError": {"message": "Security Group 123 in use.", "type": "SecurityGroupInUse", "detail": ""}}`
+				Expect(matchFn(msg)).To(BeTrue())
+			})
+		})
+	})
 })
 
 //nolint:unparam

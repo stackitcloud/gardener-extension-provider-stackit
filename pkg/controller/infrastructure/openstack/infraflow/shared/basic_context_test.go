@@ -7,11 +7,14 @@ package shared_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"maps"
+	"net/http"
 
 	"github.com/gardener/gardener/pkg/utils/flow"
 	"github.com/go-logr/logr"
+	"github.com/gophercloud/gophercloud/v2"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
@@ -99,5 +102,55 @@ var _ = Describe("BasicFlowContext", func() {
 			Expect(persistedData["afterTask2"]).To(Equal(*c.state.Get("task2")))
 			Expect(persistedData["task3"]).To(Equal("done"))
 		})
+	})
+
+	It("should preserve underlying error type when a task fails", func() {
+		var (
+			logBuffer bytes.Buffer
+			log       = zap.New(zap.WriteTo(&logBuffer))
+			state     = shared.NewWhiteboard()
+			ctx       = context.Background()
+		)
+
+		c := newTestFlowContext(log, state, func(_ context.Context) error { return nil })
+		g := flow.NewGraph("error-wrapping-test")
+
+		expectedErr := gophercloud.ErrUnexpectedResponseCode{Actual: http.StatusConflict}
+		_ = c.AddTask(g, "failing-task", func(_ context.Context) error {
+			return expectedErr
+		})
+
+		err := g.Compile().Run(ctx, flow.Opts{Log: log})
+		Expect(err).To(HaveOccurred())
+
+		causes := flow.Causes(err)
+		Expect(causes.Error()).To(ContainSubstring(`failed to "failing-task":`))
+		var target gophercloud.ErrUnexpectedResponseCode
+		Expect(errors.As(causes, &target)).To(BeTrue())
+		Expect(target.Actual).To(Equal(http.StatusConflict))
+	})
+
+	It("should support errors.Is for sentinel errors", func() {
+		var (
+			logBuffer bytes.Buffer
+			log       = zap.New(zap.WriteTo(&logBuffer))
+			state     = shared.NewWhiteboard()
+			ctx       = context.Background()
+		)
+
+		c := newTestFlowContext(log, state, func(_ context.Context) error { return nil })
+		g := flow.NewGraph("sentinel-test")
+
+		sentinelErr := errors.New("sentinel boom")
+		_ = c.AddTask(g, "sentinel-task", func(_ context.Context) error {
+			return sentinelErr
+		})
+
+		err := g.Compile().Run(ctx, flow.Opts{Log: log})
+		Expect(err).To(HaveOccurred())
+
+		causes := flow.Causes(err)
+		Expect(causes.Error()).To(ContainSubstring(`failed to "sentinel-task": sentinel boom`))
+		Expect(errors.Is(causes, sentinelErr)).To(BeTrue())
 	})
 })

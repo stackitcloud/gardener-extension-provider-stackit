@@ -6,6 +6,7 @@ package shared
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"time"
@@ -170,13 +171,37 @@ func (c *BasicFlowContext) wrapTaskFn(flowName, taskName string, fn flow.TaskFn)
 			log.Info(fmt.Sprintf("task finished - total execution time: %v", c.timer.Now().Sub(beforeTS)))
 		}
 		if err != nil {
-			// don't wrap error with '%w', as otherwise the error context get lost
-			err = fmt.Errorf("failed to %q: %s", taskName, err)
-			return err
+			return &taskError{taskName: taskName, err: err}
 		}
 
 		return nil
 	}
+}
+
+type taskError struct {
+	taskName string
+	err      error
+}
+
+func (e *taskError) Error() string {
+	return fmt.Sprintf("failed to %q: %s", e.taskName, e.err)
+}
+
+// Unwrap implements Unwrap() []error. Standard errors.Unwrap() only checks
+// Unwrap() error, so Gardener's errorsutils.Unwrap stops here and does not
+// strip the task name prefix from flow.Causes.
+func (e *taskError) Unwrap() []error {
+	return []error{e.err}
+}
+
+// As delegates type matching (errors.As) directly to the inner error.
+func (e *taskError) As(target any) bool {
+	return errors.As(e.err, target)
+}
+
+// Is delegates equality matching (errors.Is) directly to the inner error.
+func (e *taskError) Is(target error) bool {
+	return errors.Is(e.err, target)
 }
 
 // LogFromContext returns the log from the context when called within a task function added with the `AddTask` method. If no logger is present, a new noop-logger will be returned.
