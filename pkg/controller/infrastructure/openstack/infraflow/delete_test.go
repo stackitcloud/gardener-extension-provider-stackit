@@ -10,7 +10,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"go.uber.org/mock/gomock"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
@@ -41,10 +40,8 @@ var _ = Describe("OpenStack infraflow delete", func() {
 		Expect(stackitv1alpha1.AddToScheme(scheme)).To(Succeed())
 
 		infra := &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "infra",
-				Namespace: "default",
-			},
+			Name:      "infra",
+			Namespace: "default",
 		}
 		fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(infra).WithStatusSubresource(infra).Build()
 

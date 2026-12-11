@@ -17,7 +17,6 @@ import (
 	"github.com/gardener/gardener/pkg/apis/core/v1beta1/constants"
 	"github.com/gardener/gardener/pkg/utils/gardener"
 	"k8s.io/apimachinery/pkg/api/equality"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -74,10 +73,8 @@ func (p *namespacedCloudProfile) Validate(ctx context.Context, newObj, _ client.
 // validateValidOverrideOptions checks that only machineImages or apiEndpoints are set in the CloudProfileConfig passed with a NamespacedCloudProfile.
 func (p *namespacedCloudProfile) validateValidOverrideOptions(providerConfig *stackitv1alpha1.CloudProfileConfig) field.ErrorList {
 	validationProviderConfig := &stackitv1alpha1.CloudProfileConfig{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-			Kind:       "CloudProfileConfig",
-		},
+		APIVersion:    stackitv1alpha1.SchemeGroupVersion.String(),
+		Kind:          "CloudProfileConfig",
 		MachineImages: providerConfig.MachineImages,
 	}
 

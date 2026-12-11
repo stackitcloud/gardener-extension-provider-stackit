@@ -222,9 +222,7 @@ var _ = BeforeSuite(func() {
 	encoder = serializer.NewCodecFactory(mgr.GetScheme()).EncoderForVersion(&json.Serializer{}, gv)
 
 	priorityClass := &schedulingv1.PriorityClass{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: v1beta1constants.PriorityClassNameShootControlPlane300,
-		},
+		Name:          v1beta1constants.PriorityClassNameShootControlPlane300,
 		Description:   "PriorityClass for Shoot control plane components",
 		GlobalDefault: false,
 		Value:         999998300,
@@ -369,9 +367,7 @@ func runTest(
 
 	By("create namespace for test execution")
 	namespace = &corev1.Namespace{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespaceName,
-		},
+		Name: namespaceName,
 	}
 	err := c.Create(ctx, namespace)
 	Expect(err).NotTo(HaveOccurred())
@@ -381,13 +377,9 @@ func runTest(
 	Expect(err).NotTo(HaveOccurred())
 
 	cloudprofile := gardenerv1beta1.CloudProfile{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: gardenerv1beta1.SchemeGroupVersion.String(),
-			Kind:       "CloudProfile",
-		},
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespaceName,
-		},
+		APIVersion: gardenerv1beta1.SchemeGroupVersion.String(),
+		Kind:       "CloudProfile",
+		Name:       namespaceName,
 		Spec: gardenerv1beta1.CloudProfileSpec{
 			ProviderConfig: &runtime.RawExtension{
 				Raw: cloudProfileConfigJSON.Bytes(),
@@ -401,10 +393,8 @@ func runTest(
 
 	By("create cluster")
 	shoot := &gardenerv1beta1.Shoot{
-		ObjectMeta: metav1.ObjectMeta{
-			Annotations: map[string]string{
-				feature.ShootUseSTACKITAPIInfrastructureController: "true",
-			},
+		Annotations: map[string]string{
+			feature.ShootUseSTACKITAPIInfrastructureController: "true",
 		},
 		Spec: gardenerv1beta1.ShootSpec{
 			Region: *region,
@@ -427,9 +417,7 @@ func runTest(
 	Expect(err).NotTo(HaveOccurred())
 
 	cluster = &extensionsv1alpha1.Cluster{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: namespaceName,
-		},
+		Name: namespaceName,
 		Spec: extensionsv1alpha1.ClusterSpec{
 			CloudProfile: runtime.RawExtension{
 				Raw: cloudProfileJSON.Bytes(),
@@ -448,10 +436,8 @@ func runTest(
 
 	By("deploy cloudprovider secret into namespace")
 	secret := &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "cloudprovider",
-			Namespace: namespaceName,
-		},
+		Name:      "cloudprovider",
+		Namespace: namespaceName,
 		Data: map[string][]byte{
 			stackit.SaKeyJSON: []byte(stackitServiceAccount),
 			stackit.ProjectID: []byte(stackitProjectID),
@@ -539,10 +525,8 @@ func runTest(
 // Else it reuses the supplied routerID.
 func newProviderConfig(networkID *string) *stackitv1alpha1.InfrastructureConfig {
 	return &stackitv1alpha1.InfrastructureConfig{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-			Kind:       "InfrastructureConfig",
-		},
+		APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+		Kind:       "InfrastructureConfig",
 		Networks: stackitv1alpha1.Networks{
 			ID:      networkID,
 			Workers: workerCIDR,
@@ -552,10 +536,8 @@ func newProviderConfig(networkID *string) *stackitv1alpha1.InfrastructureConfig 
 
 func newCloudProfileConfig() *stackitv1alpha1.CloudProfileConfig {
 	return &stackitv1alpha1.CloudProfileConfig{
-		TypeMeta: metav1.TypeMeta{
-			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-			Kind:       "CloudProfileConfig",
-		},
+		APIVersion:   stackitv1alpha1.SchemeGroupVersion.String(),
+		Kind:         "CloudProfileConfig",
 		APIEndpoints: &endpoints,
 		DNSServers:   []string{dnsServer},
 	}
@@ -571,12 +553,10 @@ func newInfrastructure(namespace string, providerConfig *stackitv1alpha1.Infrast
 	}
 
 	infra := &extensionsv1alpha1.Infrastructure{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "infrastructure",
-			Namespace: namespace,
-			Labels: map[string]string{
-				"test-id": testID,
-			},
+		Name:      "infrastructure",
+		Namespace: namespace,
+		Labels: map[string]string{
+			"test-id": testID,
 		},
 		Spec: extensionsv1alpha1.InfrastructureSpec{
 			DefaultSpec: extensionsv1alpha1.DefaultSpec{

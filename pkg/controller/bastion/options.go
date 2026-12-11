@@ -68,7 +68,7 @@ func (a *Actuator) DetermineOptions(ctx context.Context, bastion *extensionsv1al
 		return nil, fmt.Errorf("error determining availability zone: %w", err)
 	}
 
-	bastionSpec, err := extensionsbastion.GetMachineSpecFromCloudProfile(cluster.CloudProfile)
+	bastionSpec, err := extensionsbastion.GetMachineSpecFromCloudProfile(cluster.CloudProfile, bastion.Spec.Machine)
 	if err != nil {
 		return nil, fmt.Errorf("error getting MachineSpec for Bastion from CloudProfile: %w", err)
 	}

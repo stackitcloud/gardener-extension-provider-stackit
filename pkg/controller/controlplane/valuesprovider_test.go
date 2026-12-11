@@ -84,10 +84,8 @@ func baseControlPlaneConfig() *stackitv1alpha1.ControlPlaneConfig {
 
 func baseControlPlane() *extensionsv1alpha1.ControlPlane {
 	return &extensionsv1alpha1.ControlPlane{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "control-plane",
-			Namespace: namespace,
-		},
+		Name:      "control-plane",
+		Namespace: namespace,
 		Spec: extensionsv1alpha1.ControlPlaneSpec{
 			SecretRef: corev1.SecretReference{
 				Name:      v1beta1constants.SecretNameCloudProvider,
@@ -149,7 +147,7 @@ func baseCluster() *extensionscontroller.Cluster {
 		},
 		Seed: &gardencorev1beta1.Seed{},
 		Shoot: &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{Name: "test-shoot"},
+			Name: "test-shoot",
 			Spec: gardencorev1beta1.ShootSpec{
 				Region: "RegionOne",
 				Networking: &gardencorev1beta1.Networking{
@@ -164,10 +162,8 @@ func baseCluster() *extensionscontroller.Cluster {
 				Provider: gardencorev1beta1.Provider{
 					InfrastructureConfig: &runtime.RawExtension{
 						Raw: encode(&stackitv1alpha1.InfrastructureConfig{
-							TypeMeta: metav1.TypeMeta{
-								APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-								Kind:       "InfrastructureConfig",
-							},
+							APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+							Kind:       "InfrastructureConfig",
 							Networks: stackitv1alpha1.Networks{
 								Workers: "10.200.0.0/19",
 							},
@@ -202,11 +198,9 @@ func clusterWithoutOverlay() *extensionscontroller.Cluster {
 
 func baseProviderSecret() *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      v1beta1constants.SecretNameCloudProvider,
-			Namespace: namespace,
-		},
-		Type: corev1.SecretTypeOpaque,
+		Name:      v1beta1constants.SecretNameCloudProvider,
+		Namespace: namespace,
+		Type:      corev1.SecretTypeOpaque,
 		Data: map[string][]byte{
 			"domainName":      []byte("domain-name"),
 			"tenantName":      []byte("tenant-name"),
@@ -221,11 +215,9 @@ func baseProviderSecret() *corev1.Secret {
 
 func baseCloudProviderConfigSecret() *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      openstack.CloudProviderConfigName,
-			Namespace: namespace,
-		},
-		Type: corev1.SecretTypeOpaque,
+		Name:      openstack.CloudProviderConfigName,
+		Namespace: namespace,
+		Type:      corev1.SecretTypeOpaque,
 		Data: map[string][]byte{
 			openstack.CloudProviderConfigDataKey: []byte("some data"),
 		},
@@ -234,11 +226,9 @@ func baseCloudProviderConfigSecret() *corev1.Secret {
 
 func baseCSIDiskConfigSecret() *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      openstack.CloudProviderCSIDiskConfigName,
-			Namespace: namespace,
-		},
-		Type: corev1.SecretTypeOpaque,
+		Name:      openstack.CloudProviderCSIDiskConfigName,
+		Namespace: namespace,
+		Type:      corev1.SecretTypeOpaque,
 		Data: map[string][]byte{
 			openstack.CloudProviderConfigDataKey: []byte("foo"),
 		},
@@ -248,35 +238,27 @@ func baseCSIDiskConfigSecret() *corev1.Secret {
 func managedSecrets() []client.Object {
 	return []client.Object{
 		&corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      caNameControlPlane,
-				Namespace: namespace,
-			},
+			Name:      caNameControlPlane,
+			Namespace: namespace,
 			Data: map[string][]byte{
 				secretutils.DataKeyCertificateBundle: []byte("fake-ca-cert"),
 			},
 		},
 		&corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      cloudControllerManagerServerName,
-				Namespace: namespace,
-			},
+			Name:      cloudControllerManagerServerName,
+			Namespace: namespace,
 		},
 		&corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      stackitPodIdentityWebhookServerName,
-				Namespace: namespace,
-			},
+			Name:      stackitPodIdentityWebhookServerName,
+			Namespace: namespace,
 		},
 	}
 }
 
 func emergencyLBSecret() *corev1.Secret {
 	return &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      LoadBalancerEmergencyAccessSecretName,
-			Namespace: namespace,
-		},
+		Name:      LoadBalancerEmergencyAccessSecretName,
+		Namespace: namespace,
 		Data: map[string][]byte{
 			LoadBalancerEmergencyAccessAPIURLKey:   []byte("foo"),
 			LoadBalancerEmergencyAccessAPITokenKey: []byte("bar"),
@@ -867,11 +849,9 @@ var _ = Describe("ValuesProvider fake client", func() {
 	DescribeTable("#decodeLoadBalancerAPIEmergencySecret",
 		func(url, token *string, expectedErr error) {
 			secret := &corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      LoadBalancerEmergencyAccessSecretName,
-					Namespace: namespace,
-				},
-				Data: map[string][]byte{},
+				Name:      LoadBalancerEmergencyAccessSecretName,
+				Namespace: namespace,
+				Data:      map[string][]byte{},
 			}
 
 			if url != nil {

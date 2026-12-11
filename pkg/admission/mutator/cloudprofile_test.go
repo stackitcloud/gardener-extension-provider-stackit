@@ -55,22 +55,16 @@ var _ = Describe("CloudProfile Mutator", func() {
 			{
 				Name: imageName,
 				Versions: []v1beta1.MachineImageVersion{{
-					ExpirableVersion: v1beta1.ExpirableVersion{
-						Version: imageVersion,
-					},
+					Version: imageVersion,
 				}, {
-					ExpirableVersion: v1beta1.ExpirableVersion{
-						Version: latestImageVersion,
-					},
+					Version: latestImageVersion,
 				},
 				},
 			},
 		}
 
 		cloudProfile = &v1beta1.CloudProfile{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "stackit",
-			},
+			Name: "stackit",
 			Spec: v1beta1.CloudProfileSpec{
 				MachineImages: machineImages,
 			},
@@ -147,14 +141,14 @@ var _ = Describe("CloudProfile Mutator", func() {
 						Name: "os-1",
 						Versions: []v1beta1.MachineImageVersion{
 							{
-								ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.0"},
+								Version: "1.0.0",
 								CapabilityFlavors: []v1beta1.MachineImageFlavor{
 									{Capabilities: v1beta1.Capabilities{"architecture": []string{"arm64"}}},
 									{Capabilities: v1beta1.Capabilities{"architecture": []string{"amd64"}}},
 								},
 							},
 							{
-								ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.1"},
+								Version: "1.0.1",
 								CapabilityFlavors: []v1beta1.MachineImageFlavor{
 									{Capabilities: v1beta1.Capabilities{"architecture": []string{"amd64"}}},
 								},
@@ -177,20 +171,20 @@ var _ = Describe("CloudProfile Mutator", func() {
 						Name: "os-1",
 						Versions: []v1beta1.MachineImageVersion{
 							{
-								ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.0"},
+								Version: "1.0.0",
 								CapabilityFlavors: []v1beta1.MachineImageFlavor{
 									{Capabilities: v1beta1.Capabilities{"architecture": []string{"not-existing"}}},
 									{Capabilities: v1beta1.Capabilities{"architecture": []string{"amd64"}}},
 								},
 							},
-							{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.1"}},
+							{Version: "1.0.1"},
 						},
 					},
 					{
 						Name: "os-2",
 						Versions: []v1beta1.MachineImageVersion{
-							{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.0"}},
-							{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.1"}},
+							{Version: "1.0.0"},
+							{Version: "1.0.1"},
 						},
 					},
 				}
@@ -309,8 +303,8 @@ var _ = Describe("CloudProfile Mutator", func() {
 					{
 						Name: "os-1",
 						Versions: []v1beta1.MachineImageVersion{
-							{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.0"}},
-							{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0.1"}},
+							{Version: "1.0.0"},
+							{Version: "1.0.1"},
 						},
 					},
 				}

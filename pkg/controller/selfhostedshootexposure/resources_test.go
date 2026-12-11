@@ -28,10 +28,8 @@ var _ = Describe("Resources", func() {
 		mockCtrl = gomock.NewController(GinkgoT())
 		mockLBClient = mock.NewMockLoadBalancingClient(mockCtrl)
 		r = &Resources{
-			Options: Options{
-				ResourceName: "test-lb",
-			},
-			LBClient: mockLBClient,
+			ResourceName: "test-lb",
+			LBClient:     mockLBClient,
 		}
 	})
 

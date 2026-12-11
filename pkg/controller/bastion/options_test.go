@@ -57,17 +57,13 @@ var _ = Describe("Options", func() {
 		}
 
 		bastion = &extensionsv1alpha1.Bastion{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "foo",
-				Namespace: "control-plane-namespace",
-			},
+			Name:      "foo",
+			Namespace: "control-plane-namespace",
 		}
 
 		shoot = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "hops",
-				Namespace: "garden",
-			},
+			Name:      "hops",
+			Namespace: "garden",
 			Spec: gardencorev1beta1.ShootSpec{
 				Region: "eu01",
 			},
@@ -128,31 +124,37 @@ var _ = Describe("Options", func() {
 						Name: "flatcar",
 						Versions: []gardencorev1beta1.MachineImageVersion{
 							{
-								ExpirableVersion: gardencorev1beta1.ExpirableVersion{
-									Version: "1.0.0",
-									Lifecycle: []gardencorev1beta1.LifecycleStage{
-										{Classification: gardencorev1beta1.ClassificationDeprecated},
-									},
+								Version: "1.0.0",
+								Lifecycle: []gardencorev1beta1.LifecycleStage{
+									{Classification: gardencorev1beta1.ClassificationDeprecated},
 								},
 								Architectures: []string{v1beta1constants.ArchitectureAMD64, v1beta1constants.ArchitectureARM64},
 							},
 							{
-								ExpirableVersion: gardencorev1beta1.ExpirableVersion{
-									Version: "1.1.0",
-									Lifecycle: []gardencorev1beta1.LifecycleStage{
-										{Classification: gardencorev1beta1.ClassificationSupported},
-									},
+								Version: "1.1.0",
+								Lifecycle: []gardencorev1beta1.LifecycleStage{
+									{Classification: gardencorev1beta1.ClassificationSupported},
 								},
 								Architectures: []string{v1beta1constants.ArchitectureAMD64, v1beta1constants.ArchitectureARM64},
 							},
 							{
-								ExpirableVersion: gardencorev1beta1.ExpirableVersion{
-									Version: "2.0.0",
-									Lifecycle: []gardencorev1beta1.LifecycleStage{
-										{Classification: gardencorev1beta1.ClassificationPreview},
-									},
+								Version: "2.0.0",
+								Lifecycle: []gardencorev1beta1.LifecycleStage{
+									{Classification: gardencorev1beta1.ClassificationPreview},
 								},
 								Architectures: []string{v1beta1constants.ArchitectureAMD64, v1beta1constants.ArchitectureARM64},
+							},
+						},
+					},
+					{
+						Name: "ubuntu",
+						Versions: []gardencorev1beta1.MachineImageVersion{
+							{
+								Version: "24.04",
+								Lifecycle: []gardencorev1beta1.LifecycleStage{
+									{Classification: gardencorev1beta1.ClassificationSupported},
+								},
+								Architectures: []string{v1beta1constants.ArchitectureAMD64},
 							},
 						},
 					},
@@ -176,6 +178,21 @@ var _ = Describe("Options", func() {
 								{
 									Name:         "RegionOne",
 									ID:           "eu01-flatcar-1.1.0",
+									Architecture: new(v1beta1constants.ArchitectureAMD64),
+								},
+							},
+						},
+					},
+				},
+				{
+					Name: "ubuntu",
+					Versions: []stackitv1alpha1.MachineImageVersion{
+						{
+							Version: "24.04",
+							Regions: []stackitv1alpha1.RegionIDMapping{
+								{
+									Name:         "eu01",
+									ID:           "eu01-ubuntu-24.04",
 									Architecture: new(v1beta1constants.ArchitectureAMD64),
 								},
 							},
@@ -220,10 +237,8 @@ var _ = Describe("Options", func() {
 		infraStatusBytes, err := runtime.Encode(encoder, infraStatus)
 		Expect(err).NotTo(HaveOccurred())
 		infra := &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      shoot.Name,
-				Namespace: bastion.Namespace,
-			},
+			Name:      shoot.Name,
+			Namespace: bastion.Namespace,
 			Status: extensionsv1alpha1.InfrastructureStatus{
 				DefaultStatus: extensionsv1alpha1.DefaultStatus{
 					ProviderStatus: &runtime.RawExtension{Raw: infraStatusBytes},
@@ -328,6 +343,21 @@ var _ = Describe("Options", func() {
 		cloudProfile.Spec.ProviderConfig = &runtime.RawExtension{Raw: cloudProfileConfigBytes}
 
 		Expect(a.DetermineOptions(ctx, bastion, cluster, projectID)).To(HaveField("ImageID", "global-flatcar-image"))
+	})
+
+	It("should prefer bastion.spec.machine over CloudProfile bastion defaults", func() {
+		bastion.Spec.Machine = &extensionsv1alpha1.BastionMachine{
+			Type: "c1i.1",
+			Image: extensionsv1alpha1.BastionMachineImage{
+				Name:    "ubuntu",
+				Version: "24.04",
+			},
+		}
+
+		options, err := a.DetermineOptions(ctx, bastion, cluster, projectID)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(options.MachineType).To(Equal("c1i.1"))
+		Expect(options.ImageID).To(Equal("eu01-ubuntu-24.04"))
 	})
 
 	DescribeTable("customLabelDomain for bastion labels",

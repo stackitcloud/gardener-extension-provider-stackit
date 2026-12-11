@@ -12,7 +12,6 @@ import (
 	corev1beta1 "github.com/gardener/gardener/pkg/apis/core/v1beta1"
 	extensionsv1alpha1 "github.com/gardener/gardener/pkg/apis/extensions/v1alpha1"
 	"github.com/go-logr/logr"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/utils/ptr"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -170,11 +169,9 @@ func (fctx *FlowContext) persistState(ctx context.Context) error {
 func (fctx *FlowContext) computeInfrastructureState() *runtime.RawExtension {
 	return &runtime.RawExtension{
 		Object: &stackitv1alpha1.InfrastructureState{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "InfrastructureState",
-			},
-			Data: fctx.state.ExportAsFlatMap(),
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "InfrastructureState",
+			Data:       fctx.state.ExportAsFlatMap(),
 		},
 	}
 }

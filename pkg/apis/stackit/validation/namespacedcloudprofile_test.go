@@ -59,10 +59,8 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 
 		namespacedCloudProfileValidator = validation.NewNamespacedCloudProfileValidator(fakeManager)
 		namespacedCloudProfile = &core.NamespacedCloudProfile{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "profile-1",
-				Namespace: namespace,
-			},
+			Name:      "profile-1",
+			Namespace: namespace,
 			Spec: core.NamespacedCloudProfileSpec{
 				Parent: core.CloudProfileReference{
 					Name: "cloud-profile",
@@ -71,9 +69,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 			},
 		}
 		cloudProfile = &v1beta1.CloudProfile{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "cloud-profile",
-			},
+			Name: "cloud-profile",
 			Spec: v1beta1.CloudProfileSpec{
 				MachineCapabilities: capabilityDefinitions,
 			},
@@ -116,11 +112,11 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 			namespacedCloudProfile.Spec.MachineImages = []core.MachineImage{
 				{
 					Name:     "image-1",
-					Versions: []core.MachineImageVersion{{ExpirableVersion: core.ExpirableVersion{Version: "1.1"}, Architectures: []string{"amd64"}}},
+					Versions: []core.MachineImageVersion{{Version: "1.1", Architectures: []string{"amd64"}}},
 				},
 				{
 					Name:     "image-2",
-					Versions: []core.MachineImageVersion{{ExpirableVersion: core.ExpirableVersion{Version: "2.0"}, Architectures: []string{"amd64"}}},
+					Versions: []core.MachineImageVersion{{Version: "2.0", Architectures: []string{"amd64"}}},
 				},
 			}
 			namespacedCloudProfile.Spec.MachineTypes = []core.MachineType{
@@ -153,7 +149,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "image-1",
 					Versions: []core.MachineImageVersion{{
-						ExpirableVersion:  core.ExpirableVersion{Version: "1.1"},
+						Version:           "1.1",
 						Architectures:     []string{"amd64"},
 						CapabilityFlavors: []core.MachineImageFlavor{{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}}},
 					}},
@@ -193,14 +189,14 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 					Name: "image-1",
 					Versions: []core.MachineImageVersion{
 						{
-							ExpirableVersion: core.ExpirableVersion{Version: "1.0"},
+							Version: "1.0",
 							CapabilityFlavors: []core.MachineImageFlavor{
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}},
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
 							},
 						},
 						{
-							ExpirableVersion: core.ExpirableVersion{Version: "2.0"},
+							Version: "2.0",
 							CapabilityFlavors: []core.MachineImageFlavor{
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}},
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
@@ -217,7 +213,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 		It("should succeed for expirationDate-only override of a parent version without providerConfig entry", func() {
 			cloudProfile.Spec.MachineImages = []v1beta1.MachineImage{
 				{Name: "ubuntu", Versions: []v1beta1.MachineImageVersion{
-					{ExpirableVersion: v1beta1.ExpirableVersion{Version: "22.04"}, Architectures: []string{"amd64"}},
+					{Version: "22.04", Architectures: []string{"amd64"}},
 				}},
 			}
 			if isCapabilitiesCloudProfile {
@@ -235,12 +231,11 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "ubuntu",
 					Versions: []core.MachineImageVersion{
-						{ExpirableVersion: core.ExpirableVersion{
+						{
 							Version: "22.04",
 							Lifecycle: []core.LifecycleStage{
 								{Classification: core.ClassificationSupported},
-							},
-						}},
+							}},
 					},
 				},
 			}
@@ -271,7 +266,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 			}
 
 			cloudProfile.Spec.MachineImages = []v1beta1.MachineImage{
-				{Name: "image-1", Versions: []v1beta1.MachineImageVersion{{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0"}}}},
+				{Name: "image-1", Versions: []v1beta1.MachineImageVersion{{Version: "1.0"}}},
 			}
 			cloudProfile.Spec.MachineTypes = []v1beta1.MachineType{{Name: "type-1"}}
 
@@ -286,7 +281,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "image-1",
 					Versions: []core.MachineImageVersion{
-						{ExpirableVersion: core.ExpirableVersion{Version: "1.0"}, Architectures: []string{"amd64"}},
+						{Version: "1.0", Architectures: []string{"amd64"}},
 					},
 				},
 			}
@@ -319,7 +314,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "image-1",
 					Versions: []core.MachineImageVersion{
-						{ExpirableVersion: core.ExpirableVersion{Version: "1.2"}},
+						{Version: "1.2"},
 					},
 				},
 			}
@@ -348,7 +343,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "image-3",
 					Versions: []core.MachineImageVersion{
-						{ExpirableVersion: core.ExpirableVersion{Version: "3.0"}},
+						{Version: "3.0"},
 					},
 				},
 			}
@@ -397,7 +392,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 			if isCapabilitiesCloudProfile {
 				// Old-format regions version: spec requires both amd64 and arm64, but provider only has amd64
 				oldRegionsVersions = append(oldRegionsVersions, core.MachineImageVersion{
-					ExpirableVersion: core.ExpirableVersion{Version: "1.1-old-regions"},
+					Version: "1.1-old-regions",
 					CapabilityFlavors: []core.MachineImageFlavor{
 						{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}},
 						{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
@@ -409,16 +404,16 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 				{
 					Name: "image-1",
 					Versions: append([]core.MachineImageVersion{
-						{ExpirableVersion: core.ExpirableVersion{Version: "1.1-regions"}, Architectures: []string{"amd64", "arm64"},
+						{Version: "1.1-regions", Architectures: []string{"amd64", "arm64"},
 							CapabilityFlavors: []core.MachineImageFlavor{
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}},
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
 							}},
-						{ExpirableVersion: core.ExpirableVersion{Version: "1.1-fallback"}, Architectures: []string{"arm64"},
+						{Version: "1.1-fallback", Architectures: []string{"arm64"},
 							CapabilityFlavors: []core.MachineImageFlavor{
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
 							}},
-						{ExpirableVersion: core.ExpirableVersion{Version: "1.1-missing"}, Architectures: []string{"arm64"},
+						{Version: "1.1-missing", Architectures: []string{"arm64"},
 							CapabilityFlavors: []core.MachineImageFlavor{
 								{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},
 							}},
@@ -525,7 +520,7 @@ var _ = DescribeTableSubtree("NamespacedCloudProfile Validator", func(isCapabili
 			namespacedCloudProfile.Spec.MachineImages = []core.MachineImage{
 				{
 					Name:     "image-1",
-					Versions: []core.MachineImageVersion{{ExpirableVersion: core.ExpirableVersion{Version: "1.0"}, Architectures: []string{"amd64"}}},
+					Versions: []core.MachineImageVersion{{Version: "1.0", Architectures: []string{"amd64"}}},
 				},
 			}
 

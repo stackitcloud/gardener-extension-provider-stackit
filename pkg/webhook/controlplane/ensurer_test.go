@@ -92,10 +92,8 @@ var _ = Describe("Ensurer", func() {
 		eContextK8s127 = gcontext.NewInternalGardenContext(
 			&extensionscontroller.Cluster{
 				Shoot: &gardencorev1beta1.Shoot{
-					ObjectMeta: metav1.ObjectMeta{
-						Annotations: map[string]string{
-							feature.ShootUseSTACKITMachineControllerManager: "false",
-						},
+					Annotations: map[string]string{
+						feature.ShootUseSTACKITMachineControllerManager: "false",
 					},
 					Spec: gardencorev1beta1.ShootSpec{
 						Kubernetes: gardencorev1beta1.Kubernetes{
@@ -108,10 +106,8 @@ var _ = Describe("Ensurer", func() {
 		eContextK8s127WithSTACKITMCM = gcontext.NewInternalGardenContext(
 			&extensionscontroller.Cluster{
 				Shoot: &gardencorev1beta1.Shoot{
-					ObjectMeta: metav1.ObjectMeta{
-						Annotations: map[string]string{
-							feature.ShootUseSTACKITMachineControllerManager: "true",
-						},
+					Annotations: map[string]string{
+						feature.ShootUseSTACKITMachineControllerManager: "true",
 					},
 					Spec: gardencorev1beta1.ShootSpec{
 						Kubernetes: gardencorev1beta1.Kubernetes{
@@ -129,10 +125,8 @@ var _ = Describe("Ensurer", func() {
 					},
 				},
 				Shoot: &gardencorev1beta1.Shoot{
-					ObjectMeta: metav1.ObjectMeta{
-						Annotations: map[string]string{
-							feature.ShootUseSTACKITMachineControllerManager: "true",
-						},
+					Annotations: map[string]string{
+						feature.ShootUseSTACKITMachineControllerManager: "true",
 					},
 					Spec: gardencorev1beta1.ShootSpec{
 						Kubernetes: gardencorev1beta1.Kubernetes{
@@ -157,10 +151,8 @@ var _ = Describe("Ensurer", func() {
 					},
 				},
 				Shoot: &gardencorev1beta1.Shoot{
-					ObjectMeta: metav1.ObjectMeta{
-						Annotations: map[string]string{
-							feature.ShootUseSTACKITMachineControllerManager: "true",
-						},
+					Annotations: map[string]string{
+						feature.ShootUseSTACKITMachineControllerManager: "true",
 					},
 					Spec: gardencorev1beta1.ShootSpec{
 						Kubernetes: gardencorev1beta1.Kubernetes{
@@ -220,7 +212,7 @@ var _ = Describe("Ensurer", func() {
 
 		BeforeEach(func() {
 			dep = &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeAPIServer},
+				Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeAPIServer,
 				Spec: appsv1.DeploymentSpec{
 					Template: corev1.PodTemplateSpec{
 						Spec: corev1.PodSpec{
@@ -251,7 +243,7 @@ var _ = Describe("Ensurer", func() {
 
 		It("should modify existing elements of kube-apiserver deployment", func() {
 			dep = &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeAPIServer},
+				Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeAPIServer,
 				Spec: appsv1.DeploymentSpec{
 					Template: corev1.PodTemplateSpec{
 						Spec: corev1.PodSpec{
@@ -283,7 +275,7 @@ var _ = Describe("Ensurer", func() {
 
 		BeforeEach(func() {
 			dep = &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeControllerManager},
+				Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeControllerManager,
 				Spec: appsv1.DeploymentSpec{
 					Template: corev1.PodTemplateSpec{
 						Spec: corev1.PodSpec{
@@ -307,7 +299,7 @@ var _ = Describe("Ensurer", func() {
 
 		It("should modify existing elements of kube-controller-manager deployment", func() {
 			dep = &appsv1.Deployment{
-				ObjectMeta: metav1.ObjectMeta{Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeControllerManager},
+				Namespace: namespace, Name: v1beta1constants.DeploymentNameKubeControllerManager,
 				Spec: appsv1.DeploymentSpec{
 					Template: corev1.PodTemplateSpec{
 						ObjectMeta: metav1.ObjectMeta{
@@ -536,7 +528,7 @@ WantedBy=multi-user.target
 		)
 
 		BeforeEach(func() {
-			deployment = &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Namespace: "foo"}}
+			deployment = &appsv1.Deployment{Namespace: "foo"}
 
 			shoot = &gardencorev1beta1.Shoot{
 				Spec: gardencorev1beta1.ShootSpec{
@@ -578,13 +570,11 @@ WantedBy=multi-user.target
 		)
 
 		BeforeEach(func() {
-			deployment = &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Namespace: "foo"}}
+			deployment = &appsv1.Deployment{Namespace: "foo"}
 
 			shoot = &gardencorev1beta1.Shoot{
-				ObjectMeta: metav1.ObjectMeta{
-					Annotations: map[string]string{
-						feature.ShootUseSTACKITMachineControllerManager: "true",
-					},
+				Annotations: map[string]string{
+					feature.ShootUseSTACKITMachineControllerManager: "true",
 				},
 				Spec: gardencorev1beta1.ShootSpec{
 					Provider: gardencorev1beta1.Provider{
@@ -637,10 +627,8 @@ WantedBy=multi-user.target
 			Expect(deployment.Spec.Template.Spec.Containers).To(ConsistOf(expectedContainer))
 			Expect(deployment.Spec.Template.Spec.Volumes).To(ConsistOf(corev1.Volume{
 				Name: CAVolumeName,
-				VolumeSource: corev1.VolumeSource{
-					Secret: &corev1.SecretVolumeSource{
-						SecretName: CASecretName,
-					},
+				Secret: &corev1.SecretVolumeSource{
+					SecretName: CASecretName,
 				},
 			}))
 		})
@@ -654,13 +642,11 @@ WantedBy=multi-user.target
 		)
 
 		BeforeEach(func() {
-			deployment = &appsv1.Deployment{ObjectMeta: metav1.ObjectMeta{Namespace: "foo"}}
+			deployment = &appsv1.Deployment{Namespace: "foo"}
 
 			shoot = &gardencorev1beta1.Shoot{
-				ObjectMeta: metav1.ObjectMeta{
-					Annotations: map[string]string{
-						feature.ShootUseSTACKITMachineControllerManager: "true",
-					},
+				Annotations: map[string]string{
+					feature.ShootUseSTACKITMachineControllerManager: "true",
 				},
 				Spec: gardencorev1beta1.ShootSpec{
 					Provider: gardencorev1beta1.Provider{

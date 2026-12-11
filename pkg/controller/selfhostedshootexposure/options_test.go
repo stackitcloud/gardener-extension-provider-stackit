@@ -53,10 +53,8 @@ var _ = Describe("Options", func() {
 		}
 
 		exposure = &extensionsv1alpha1.SelfHostedShootExposure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "test-exposure",
-				Namespace: "control-plane-namespace",
-			},
+			Name:      "test-exposure",
+			Namespace: "control-plane-namespace",
 			Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{
 					Type: "stackit",
@@ -66,10 +64,8 @@ var _ = Describe("Options", func() {
 		}
 
 		shoot = &gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "hops",
-				Namespace: "garden",
-			},
+			Name:      "hops",
+			Namespace: "garden",
 			Spec: gardencorev1beta1.ShootSpec{
 				Region: "eu01",
 			},
@@ -98,10 +94,8 @@ var _ = Describe("Options", func() {
 		infraStatusBytes, err := runtime.Encode(encoder, infraStatus)
 		Expect(err).NotTo(HaveOccurred())
 		infra := &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      shoot.Name,
-				Namespace: exposure.Namespace,
-			},
+			Name:      shoot.Name,
+			Namespace: exposure.Namespace,
 			Status: extensionsv1alpha1.InfrastructureStatus{
 				DefaultStatus: extensionsv1alpha1.DefaultStatus{
 					ProviderStatus: &runtime.RawExtension{Raw: infraStatusBytes},

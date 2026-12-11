@@ -82,8 +82,8 @@ var _ = Describe("CloudProfileConfig validation", func() {
 					Name: machineImageName,
 					Versions: []core.MachineImageVersion{
 						{
-							ExpirableVersion: core.ExpirableVersion{Version: machineImageVersion},
-							Architectures:    []string{v1beta1constants.ArchitectureAMD64},
+							Version:       machineImageVersion,
+							Architectures: []string{v1beta1constants.ArchitectureAMD64},
 						},
 					},
 				},
@@ -468,7 +468,7 @@ var _ = Describe("CloudProfileConfig validation", func() {
 					}
 					// Spec version for 2.0.0: also uses CapabilityFlavors
 					machineImages[0].Versions = append(machineImages[0].Versions, core.MachineImageVersion{
-						ExpirableVersion: core.ExpirableVersion{Version: "2.0.0"},
+						Version: "2.0.0",
 						CapabilityFlavors: []core.MachineImageFlavor{
 							{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"amd64"}}},
 							{Capabilities: core.Capabilities{v1beta1constants.ArchitectureName: []string{"arm64"}}},

@@ -8,7 +8,6 @@ import (
 	extensionsv1alpha1 "github.com/gardener/gardener/pkg/apis/extensions/v1alpha1"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/config"
 )
@@ -24,10 +23,8 @@ var _ = Describe("#ShouldEnsure", func() {
 	})
 	It("should return false if annotation shoot.gardener.cloud/disable-stackit-registry-caches is set to true", func() {
 		Expect(ShouldEnsure(&gardencorev1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Annotations: map[string]string{
-					"shoot.gardener.cloud/disable-stackit-registry-caches": "true",
-				},
+			Annotations: map[string]string{
+				"shoot.gardener.cloud/disable-stackit-registry-caches": "true",
 			},
 		})).To(BeFalse())
 	})

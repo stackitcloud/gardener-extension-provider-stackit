@@ -21,7 +21,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
@@ -71,10 +70,8 @@ var _ = Describe("Secret", func() {
 
 		It("should return the correct credentials object", func() {
 			c = fake.NewClientBuilder().WithObjects(&corev1.Secret{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      secretRef.Name,
-					Namespace: secretRef.Namespace,
-				},
+				Name:      secretRef.Name,
+				Namespace: secretRef.Namespace,
 				Data: map[string][]byte{
 					ProjectID: []byte(projectID),
 					SaKeyJSON: []byte(saKeyJSON),
