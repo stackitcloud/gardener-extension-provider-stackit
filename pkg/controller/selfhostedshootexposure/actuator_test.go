@@ -10,7 +10,6 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/controller/selfhostedshootexposure"
@@ -34,10 +33,8 @@ var _ = Describe("Actuator", func() {
 	Describe("#Reconcile", func() {
 		It("should return error when getResources fails (no client configured)", func() {
 			exposure := &extensionsv1alpha1.SelfHostedShootExposure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test",
-					Namespace: "kube-system",
-				},
+				Name:      "test",
+				Namespace: "kube-system",
 				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
 					DefaultSpec: extensionsv1alpha1.DefaultSpec{
 						Type: "stackit",
@@ -63,7 +60,7 @@ var _ = Describe("Actuator", func() {
 
 		It("should return a clean error when CredentialsRef is missing", func() {
 			exposure := &extensionsv1alpha1.SelfHostedShootExposure{
-				ObjectMeta: metav1.ObjectMeta{Name: "test", Namespace: "kube-system"},
+				Name: "test", Namespace: "kube-system",
 				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
 					DefaultSpec: extensionsv1alpha1.DefaultSpec{Type: "stackit"},
 					Port:        443,
@@ -82,10 +79,8 @@ var _ = Describe("Actuator", func() {
 	Describe("#Delete", func() {
 		It("should return error when getResources fails (no client configured)", func() {
 			exposure := &extensionsv1alpha1.SelfHostedShootExposure{
-				ObjectMeta: metav1.ObjectMeta{
-					Name:      "test",
-					Namespace: "kube-system",
-				},
+				Name:      "test",
+				Namespace: "kube-system",
 				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
 					CredentialsRef: &corev1.ObjectReference{
 						Name:      "cloudprovider",

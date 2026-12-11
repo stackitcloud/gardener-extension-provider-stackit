@@ -30,15 +30,13 @@ var _ = Describe("reconcileLoadBalancer", func() {
 		mockCtrl = gomock.NewController(GinkgoT())
 		mockLBClient = mock.NewMockLoadBalancingClient(mockCtrl)
 		r = &Resources{
-			Options: Options{
-				ResourceName: "test-lb",
-				Labels:       map[string]string{"cluster": "shoot--foo--bar"},
-				NetworkID:    "network-123",
-				PlanID:       "p10",
-				SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
-					Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
-						Port: 443,
-					},
+			ResourceName: "test-lb",
+			Labels:       map[string]string{"cluster": "shoot--foo--bar"},
+			NetworkID:    "network-123",
+			PlanID:       "p10",
+			SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
+				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
+					Port: 443,
 				},
 			},
 			LBClient:     mockLBClient,
@@ -376,9 +374,7 @@ var _ = Describe("deleteLoadBalancer", func() {
 		mockCtrl = gomock.NewController(GinkgoT())
 		mockLBClient = mock.NewMockLoadBalancingClient(mockCtrl)
 		r = &Resources{
-			Options: Options{
-				ResourceName: "test-lb",
-			},
+			ResourceName: "test-lb",
 			LBClient:     mockLBClient,
 			LoadBalancer: nil,
 		}
@@ -431,12 +427,10 @@ var _ = Describe("buildTargets", func() {
 
 	BeforeEach(func() {
 		r = &Resources{
-			Options: Options{
-				SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
-					Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
-						Port:      443,
-						Endpoints: []extensionsv1alpha1.ControlPlaneEndpoint{},
-					},
+			SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
+				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
+					Port:      443,
+					Endpoints: []extensionsv1alpha1.ControlPlaneEndpoint{},
 				},
 			},
 		}
@@ -583,10 +577,8 @@ var _ = Describe("portNeedsUpdate", func() {
 
 	BeforeEach(func() {
 		r = &Resources{
-			Options: Options{
-				SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
-					Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{Port: 443},
-				},
+			SelfHostedShootExposure: &extensionsv1alpha1.SelfHostedShootExposure{
+				Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{Port: 443},
 			},
 			LoadBalancer: &loadbalancer.LoadBalancer{
 				Listeners:   []loadbalancer.Listener{{Port: new(int32(443))}},

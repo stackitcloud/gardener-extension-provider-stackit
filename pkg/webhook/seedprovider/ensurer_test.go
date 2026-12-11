@@ -15,7 +15,6 @@ import (
 	. "github.com/onsi/gomega"
 	"go.uber.org/mock/gomock"
 	"k8s.io/apimachinery/pkg/api/resource"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/config"
 )
@@ -49,7 +48,7 @@ var _ = Describe("Ensurer", func() {
 		It("should add or modify elements to etcd-main statefulset", func() {
 			var (
 				etcd = &druidcorev1alpha1.Etcd{
-					ObjectMeta: metav1.ObjectMeta{Name: v1beta1constants.ETCDMain},
+					Name: v1beta1constants.ETCDMain,
 				}
 			)
 
@@ -66,7 +65,7 @@ var _ = Describe("Ensurer", func() {
 			var (
 				r    = resource.MustParse("10Gi")
 				etcd = &druidcorev1alpha1.Etcd{
-					ObjectMeta: metav1.ObjectMeta{Name: v1beta1constants.ETCDMain},
+					Name: v1beta1constants.ETCDMain,
 					Spec: druidcorev1alpha1.EtcdSpec{
 						StorageCapacity: &r,
 					},
@@ -85,7 +84,7 @@ var _ = Describe("Ensurer", func() {
 		It("should add or modify elements to etcd-events statefulset", func() {
 			var (
 				etcd = &druidcorev1alpha1.Etcd{
-					ObjectMeta: metav1.ObjectMeta{Name: v1beta1constants.ETCDEvents},
+					Name: v1beta1constants.ETCDEvents,
 				}
 			)
 
@@ -102,7 +101,7 @@ var _ = Describe("Ensurer", func() {
 			var (
 				r    = resource.MustParse("20Gi")
 				etcd = &druidcorev1alpha1.Etcd{
-					ObjectMeta: metav1.ObjectMeta{Name: v1beta1constants.ETCDEvents},
+					Name: v1beta1constants.ETCDEvents,
 					Spec: druidcorev1alpha1.EtcdSpec{
 						StorageCapacity: &r,
 					},

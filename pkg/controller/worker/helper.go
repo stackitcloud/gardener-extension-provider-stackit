@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	k8sclient "sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -17,10 +16,8 @@ import (
 
 func (w *workerDelegate) decodeWorkerProviderStatus() (*stackitv1alpha1.WorkerStatus, error) {
 	workerStatus := &stackitv1alpha1.WorkerStatus{
-		TypeMeta: metav1.TypeMeta{
-			Kind:       "WorkerStatus",
-			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-		},
+		Kind:       "WorkerStatus",
+		APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
 	}
 
 	if w.worker.Status.ProviderStatus == nil {

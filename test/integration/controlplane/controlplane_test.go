@@ -139,17 +139,15 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 		namespace = "shoot--test--" + testID[:8]
 
 		By("create namespace")
-		ns := &corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: namespace}}
+		ns := &corev1.Namespace{Name: namespace}
 		Expect(k8sclient.Create(ctx, ns)).To(Succeed())
 		DeferCleanup(func() { Expect(client.IgnoreNotFound(k8sclient.Delete(ctx, ns))).To(Succeed()) })
 
 		By("create cluster")
 		shoot := &gardenerv1beta1.Shoot{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: "core.gardener.cloud/v1beta1",
-				Kind:       "Shoot",
-			},
-			ObjectMeta: metav1.ObjectMeta{Name: "test"},
+			APIVersion: "core.gardener.cloud/v1beta1",
+			Kind:       "Shoot",
+			Name:       "test",
 			Spec: gardenerv1beta1.ShootSpec{
 				Kubernetes: gardenerv1beta1.Kubernetes{Version: "1.33.5"},
 			},
@@ -159,7 +157,7 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 		Expect(encoder.Encode(shoot, shootBytes)).To(Succeed())
 
 		cluster := &extensionsv1alpha1.Cluster{
-			ObjectMeta: metav1.ObjectMeta{Name: namespace},
+			Name: namespace,
 			Spec: extensionsv1alpha1.ClusterSpec{
 				CloudProfile: runtime.RawExtension{Raw: []byte(`{}`)},
 				Seed:         &runtime.RawExtension{Raw: []byte(`{}`)},
@@ -171,7 +169,7 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 		By("create cloudprovider secret")
 		cloudproviderSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "cloudprovider", Namespace: namespace},
+			Name: "cloudprovider", Namespace: namespace,
 			Data: map[string][]byte{
 				stackit.ProjectID: []byte("test-project-id"),
 				stackit.SaKeyJSON: []byte(`{"key":"value"}`),
@@ -182,16 +180,16 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 		By("create cloud-provider-config secret")
 		cpConfigSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: openstack.CloudProviderConfigName, Namespace: namespace},
-			Data:       map[string][]byte{"config": []byte("placeholder")},
+			Name: openstack.CloudProviderConfigName, Namespace: namespace,
+			Data: map[string][]byte{"config": []byte("placeholder")},
 		}
 		Expect(k8sclient.Create(ctx, cpConfigSecret)).To(Succeed())
 		DeferCleanup(func() { Expect(client.IgnoreNotFound(k8sclient.Delete(ctx, cpConfigSecret))).To(Succeed()) })
 
 		By("create cloud-provider-disk-config-csi secret")
 		diskConfigSecret := &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: openstack.CloudProviderCSIDiskConfigName, Namespace: namespace},
-			Data:       map[string][]byte{"config": []byte("placeholder")},
+			Name: openstack.CloudProviderCSIDiskConfigName, Namespace: namespace,
+			Data: map[string][]byte{"config": []byte("placeholder")},
 		}
 		Expect(k8sclient.Create(ctx, diskConfigSecret)).To(Succeed())
 		DeferCleanup(func() { Expect(client.IgnoreNotFound(k8sclient.Delete(ctx, diskConfigSecret))).To(Succeed()) })
@@ -199,10 +197,8 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 	It("should create both ManagedResources when compatibilityMode=compat", func() {
 		cpConfig := &stackitv1alpha1.ControlPlaneConfig{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "ControlPlaneConfig",
-			},
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "ControlPlaneConfig",
 			CloudControllerManager: &stackitv1alpha1.CloudControllerManagerConfig{
 				Name: string(stackitv1alpha1.STACKIT),
 			},
@@ -217,10 +213,8 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		infraStatus := &stackitv1alpha1.InfrastructureStatus{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "InfrastructureStatus",
-			},
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "InfrastructureStatus",
 			Networks: stackitv1alpha1.NetworkStatus{
 				ID:   "test-network-id",
 				Name: "test-network-name",
@@ -235,11 +229,9 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 		By("create ControlPlane CR")
 		cp := &extensionsv1alpha1.ControlPlane{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "controlplane",
-				Namespace: namespace,
-				Labels:    map[string]string{"test-id": testID},
-			},
+			Name:      "controlplane",
+			Namespace: namespace,
+			Labels:    map[string]string{"test-id": testID},
 			Spec: extensionsv1alpha1.ControlPlaneSpec{
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{
 					Type:           stackit.Type,
@@ -277,10 +269,8 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 	It("should delete both ManagedResources when transitioning from compat to default", func() {
 		cpConfigCompat := &stackitv1alpha1.ControlPlaneConfig{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "ControlPlaneConfig",
-			},
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "ControlPlaneConfig",
 			CloudControllerManager: &stackitv1alpha1.CloudControllerManagerConfig{
 				Name: string(stackitv1alpha1.STACKIT),
 			},
@@ -295,10 +285,8 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 		Expect(err).NotTo(HaveOccurred())
 
 		infraStatus := &stackitv1alpha1.InfrastructureStatus{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "InfrastructureStatus",
-			},
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "InfrastructureStatus",
 			Networks: stackitv1alpha1.NetworkStatus{
 				ID:   "test-network-id",
 				Name: "test-network-name",
@@ -313,11 +301,9 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 		By("create ControlPlane CR with compat mode")
 		cp := &extensionsv1alpha1.ControlPlane{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "controlplane",
-				Namespace: namespace,
-				Labels:    map[string]string{"test-id": testID},
-			},
+			Name:      "controlplane",
+			Namespace: namespace,
+			Labels:    map[string]string{"test-id": testID},
 			Spec: extensionsv1alpha1.ControlPlaneSpec{
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{
 					Type:           stackit.Type,
@@ -352,10 +338,8 @@ var _ = Describe("ControlPlane CSI compatibility mode", func() {
 
 		By("update ControlPlane to default compatibility mode")
 		cpConfigDefault := &stackitv1alpha1.ControlPlaneConfig{
-			TypeMeta: metav1.TypeMeta{
-				APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-				Kind:       "ControlPlaneConfig",
-			},
+			APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
+			Kind:       "ControlPlaneConfig",
 			CloudControllerManager: &stackitv1alpha1.CloudControllerManagerConfig{
 				Name: string(stackitv1alpha1.STACKIT),
 			},

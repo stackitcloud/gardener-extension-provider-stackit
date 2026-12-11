@@ -15,7 +15,6 @@ import (
 	"github.com/google/uuid"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -59,9 +58,7 @@ var _ = Describe("NamespacedCloudProfile Validator", func() {
 		}
 
 		shoot = &core.Shoot{
-			ObjectMeta: metav1.ObjectMeta{
-				Name: "shoot",
-			},
+			Name: "shoot",
 			Spec: core.ShootSpec{
 				Provider: core.Provider{
 					Type: stackit.Type,

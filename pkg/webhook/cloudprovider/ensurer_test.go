@@ -50,17 +50,13 @@ var _ = Describe("Ensurer", func() {
 
 		cluster = &extensionscontroller.Cluster{
 			CloudProfile: &gardencorev1beta1.CloudProfile{
-				TypeMeta: metav1.TypeMeta{
-					APIVersion: gardencorev1beta1.GroupName,
-					Kind:       "CloudProfile",
-				},
+				APIVersion: gardencorev1beta1.GroupName,
+				Kind:       "CloudProfile",
 				Spec: gardencorev1beta1.CloudProfileSpec{
 					ProviderConfig: &runtime.RawExtension{
 						Object: &stackitv1alpha1.CloudProfileConfig{
-							TypeMeta: metav1.TypeMeta{
-								Kind:       "CloudProfileConfig",
-								APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-							},
+							Kind:        "CloudProfileConfig",
+							APIVersion:  stackitv1alpha1.SchemeGroupVersion.String(),
 							KeyStoneURL: authURL,
 						},
 					},

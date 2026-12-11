@@ -265,12 +265,12 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 
 		By("create namespace")
 		Expect(c.Create(ctx, &corev1.Namespace{
-			ObjectMeta: metav1.ObjectMeta{Name: namespaceName},
+			Name: namespaceName,
 		})).To(Succeed())
 
 		By("create cloudprovider secret")
 		Expect(c.Create(ctx, &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{Name: "cloudprovider", Namespace: namespaceName},
+			Name: "cloudprovider", Namespace: namespaceName,
 			Data: map[string][]byte{
 				stackit.SaKeyJSON: []byte(stackitServiceAccount),
 				stackit.ProjectID: []byte(stackitProjectID),
@@ -279,15 +279,15 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 
 		By("create cluster")
 		shoot := &gardenerv1beta1.Shoot{
-			ObjectMeta: metav1.ObjectMeta{Name: "shoot"},
-			Spec:       gardenerv1beta1.ShootSpec{Region: *region},
-			Status:     gardenerv1beta1.ShootStatus{TechnicalID: namespaceName},
+			Name:   "shoot",
+			Spec:   gardenerv1beta1.ShootSpec{Region: *region},
+			Status: gardenerv1beta1.ShootStatus{TechnicalID: namespaceName},
 		}
 		shootBytes := new(bytes.Buffer)
 		Expect(encoder.Encode(shoot, shootBytes)).To(Succeed())
 
 		Expect(c.Create(ctx, &extensionsv1alpha1.Cluster{
-			ObjectMeta: metav1.ObjectMeta{Name: namespaceName},
+			Name: namespaceName,
 			Spec: extensionsv1alpha1.ClusterSpec{
 				CloudProfile: runtime.RawExtension{Raw: []byte("{}")},
 				Seed:         &runtime.RawExtension{Raw: []byte("{}")},
@@ -302,7 +302,7 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		}, infraStatusBytes)).To(Succeed())
 
 		infra := &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{Name: shoot.Name, Namespace: namespaceName},
+			Name: shoot.Name, Namespace: namespaceName,
 			Spec: extensionsv1alpha1.InfrastructureSpec{
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{Type: "stackit"},
 				SecretRef:   corev1.SecretReference{Name: "cloudprovider", Namespace: namespaceName},
@@ -313,19 +313,15 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 
 		patch := client.MergeFrom(infra.DeepCopy())
 		infra.Status = extensionsv1alpha1.InfrastructureStatus{
-			DefaultStatus: extensionsv1alpha1.DefaultStatus{
-				ProviderStatus: &runtime.RawExtension{Raw: infraStatusBytes.Bytes()},
-			},
+			ProviderStatus: &runtime.RawExtension{Raw: infraStatusBytes.Bytes()},
 		}
 		Expect(c.Status().Patch(ctx, infra, patch)).To(Succeed())
 
 		By("create SelfHostedShootExposure with two endpoints")
 		exposure = &extensionsv1alpha1.SelfHostedShootExposure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      exposureName,
-				Namespace: namespaceName,
-				Labels:    map[string]string{"test-id": testID},
-			},
+			Name:      exposureName,
+			Namespace: namespaceName,
+			Labels:    map[string]string{"test-id": testID},
 			Spec: extensionsv1alpha1.SelfHostedShootExposureSpec{
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{Type: "stackit"},
 				Port:        6443,
@@ -361,7 +357,7 @@ var _ = Describe("SelfHostedShootExposure", Serial, Ordered, func() {
 		// Delete the SelfHostedShootExposure CR first so the controller stops reconciling and
 		// recreating the LB.
 		cr := &extensionsv1alpha1.SelfHostedShootExposure{
-			ObjectMeta: metav1.ObjectMeta{Name: exposureName, Namespace: namespaceName},
+			Name: exposureName, Namespace: namespaceName,
 		}
 		Expect(client.IgnoreNotFound(c.Delete(ctx, cr))).To(Succeed())
 		Eventually(func() bool {

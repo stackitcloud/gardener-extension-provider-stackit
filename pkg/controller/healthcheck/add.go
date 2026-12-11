@@ -32,13 +32,11 @@ var (
 	defaultSyncPeriod = time.Second * 30
 	// DefaultAddOptions are the default DefaultAddArgs for AddToManager.
 	DefaultAddOptions = AddOptions{
-		DefaultAddArgs: healthcheck.DefaultAddArgs{
-			HealthCheckConfig: healthcheckconfig.HealthCheckConfig{
-				SyncPeriod: metav1.Duration{Duration: defaultSyncPeriod},
-				ShootRESTOptions: &healthcheckconfig.RESTOptions{
-					QPS:   new(float32(100)),
-					Burst: new(int32(130)),
-				},
+		HealthCheckConfig: healthcheckconfig.HealthCheckConfig{
+			SyncPeriod: metav1.Duration{Duration: defaultSyncPeriod},
+			ShootRESTOptions: &healthcheckconfig.RESTOptions{
+				QPS:   new(float32(100)),
+				Burst: new(int32(130)),
 			},
 		},
 	}

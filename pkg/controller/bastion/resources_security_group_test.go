@@ -8,7 +8,6 @@ import (
 	. "github.com/onsi/gomega"
 	iaas "github.com/stackitcloud/stackit-sdk-go/services/iaas/v2api"
 	networkingv1 "k8s.io/api/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit"
 )
@@ -20,10 +19,8 @@ var _ = Describe("Security Group", func() {
 		BeforeEach(func() {
 			o = &Options{
 				Bastion: &extensionsv1alpha1.Bastion{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "foo",
-						Namespace: "shoot--garden--hops",
-					},
+					Name:      "foo",
+					Namespace: "shoot--garden--hops",
 					Spec: extensionsv1alpha1.BastionSpec{
 						Ingress: []extensionsv1alpha1.BastionIngressPolicy{
 							{

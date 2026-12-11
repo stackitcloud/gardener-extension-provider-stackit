@@ -51,10 +51,8 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 
 		namespacedCloudProfileMutator = mutator.NewNamespacedCloudProfileMutator(fakeManager)
 		namespacedCloudProfile = &v1beta1.NamespacedCloudProfile{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "profile-1",
-				Namespace: namespace,
-			},
+			Name:      "profile-1",
+			Namespace: namespace,
 			Spec: v1beta1.NamespacedCloudProfileSpec{
 				Parent: v1beta1.CloudProfileReference{
 					Kind: "CloudProfile",
@@ -81,7 +79,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 		Describe("populate capabilityFlavors on spec.machineImages", func() {
 			It("should skip if parent has no machineCapabilities", func() {
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 					Spec: v1beta1.CloudProfileSpec{
 						MachineCapabilities: nil,
 					},
@@ -97,7 +95,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 ]}`)}
 				namespacedCloudProfile.Spec.MachineImages = []v1beta1.MachineImage{
 					{Name: "image-1", Versions: []v1beta1.MachineImageVersion{
-						{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0"}},
+						{Version: "1.0"},
 					}},
 				}
 
@@ -109,7 +107,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 
 			It("should populate capabilityFlavors from new-format provider config", func() {
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 					Spec: v1beta1.CloudProfileSpec{
 						MachineCapabilities: []v1beta1.CapabilityDefinition{{
 							Name:   "architecture",
@@ -129,7 +127,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 ]}`)}
 				namespacedCloudProfile.Spec.MachineImages = []v1beta1.MachineImage{
 					{Name: "image-1", Versions: []v1beta1.MachineImageVersion{
-						{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0"}},
+						{Version: "1.0"},
 					}},
 				}
 
@@ -156,7 +154,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 
 			It("should populate capabilityFlavors from old-format regions provider config", func() {
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 					Spec: v1beta1.CloudProfileSpec{
 						MachineCapabilities: []v1beta1.CapabilityDefinition{{
 							Name:   "architecture",
@@ -176,7 +174,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 ]}`)}
 				namespacedCloudProfile.Spec.MachineImages = []v1beta1.MachineImage{
 					{Name: "image-1", Versions: []v1beta1.MachineImageVersion{
-						{ExpirableVersion: v1beta1.ExpirableVersion{Version: "1.0"}},
+						{Version: "1.0"},
 					}},
 				}
 
@@ -206,7 +204,7 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 			BeforeEach(func() {
 				// Create a parent profile without machineCapabilities for status merge tests
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 				})).To(Succeed())
 			})
 
@@ -266,9 +264,9 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 				))
 			})
 			It("should correctly merge extended machineImages using capabilities ", func() {
-				Expect(fakeClient.Delete(ctx, &v1beta1.CloudProfile{ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"}})).To(Succeed())
+				Expect(fakeClient.Delete(ctx, &v1beta1.CloudProfile{Name: "parent-profile"})).To(Succeed())
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 					Spec: v1beta1.CloudProfileSpec{
 						MachineCapabilities: []v1beta1.CapabilityDefinition{{
 							Name:   "architecture",
@@ -337,9 +335,9 @@ var _ = Describe("NamespacedCloudProfile Mutator", func() {
 			})
 
 			It("should correctly merge mixed format machineImages preserving both old and new format", func() {
-				Expect(fakeClient.Delete(ctx, &v1beta1.CloudProfile{ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"}})).To(Succeed())
+				Expect(fakeClient.Delete(ctx, &v1beta1.CloudProfile{Name: "parent-profile"})).To(Succeed())
 				Expect(fakeClient.Create(ctx, &v1beta1.CloudProfile{
-					ObjectMeta: metav1.ObjectMeta{Name: "parent-profile"},
+					Name: "parent-profile",
 					Spec: v1beta1.CloudProfileSpec{
 						MachineCapabilities: []v1beta1.CapabilityDefinition{{
 							Name:   "architecture",

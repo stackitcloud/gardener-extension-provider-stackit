@@ -306,19 +306,15 @@ var _ = Describe("Machines", func() {
 				shootVersion = shootVersionMajorMinor + ".0"
 
 				cloudProfileConfig := &stackitv1alpha1.CloudProfileConfig{
-					TypeMeta: metav1.TypeMeta{
-						APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-						Kind:       "CloudProfileConfig",
-					},
+					APIVersion:  stackitv1alpha1.SchemeGroupVersion.String(),
+					Kind:        "CloudProfileConfig",
 					KeyStoneURL: openstackAuthURL,
 				}
 				cloudProfileConfigJSON, _ := json.Marshal(cloudProfileConfig)
 
 				clusterWithoutImages = &extensionscontroller.Cluster{
 					CloudProfile: &gardencorev1beta1.CloudProfile{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: cloudProfileName,
-						},
+						Name: cloudProfileName,
 						Spec: gardencorev1beta1.CloudProfileSpec{
 							ProviderConfig: &runtime.RawExtension{
 								Raw: cloudProfileConfigJSON,
@@ -400,10 +396,8 @@ var _ = Describe("Machines", func() {
 				}
 
 				cloudProfileConfig2 := &stackitv1alpha1.CloudProfileConfig{
-					TypeMeta: metav1.TypeMeta{
-						APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-						Kind:       "CloudProfileConfig",
-					},
+					APIVersion:    stackitv1alpha1.SchemeGroupVersion.String(),
+					Kind:          "CloudProfileConfig",
 					KeyStoneURL:   openstackAuthURL,
 					MachineImages: machineImages,
 				}
@@ -411,9 +405,7 @@ var _ = Describe("Machines", func() {
 				cloudProfileConfigJSON, _ = json.Marshal(cloudProfileConfig2)
 				cluster = &extensionscontroller.Cluster{
 					CloudProfile: &gardencorev1beta1.CloudProfile{
-						ObjectMeta: metav1.ObjectMeta{
-							Name: cloudProfileName,
-						},
+						Name: cloudProfileName,
 						Spec: gardencorev1beta1.CloudProfileSpec{
 							MachineCapabilities: capabilityDefinitions,
 							MachineTypes: []gardencorev1beta1.MachineType{
@@ -436,10 +428,8 @@ var _ = Describe("Machines", func() {
 				}
 
 				w = &extensionsv1alpha1.Worker{
-					ObjectMeta: metav1.ObjectMeta{
-						Name:      "worker",
-						Namespace: namespace,
-					},
+					Name:      "worker",
+					Namespace: namespace,
 					Spec: extensionsv1alpha1.WorkerSpec{
 						SecretRef: corev1.SecretReference{
 							Name:      "secret",
@@ -568,11 +558,9 @@ var _ = Describe("Machines", func() {
 					WithObjects(
 						w,
 						&corev1.Secret{
-							ObjectMeta: metav1.ObjectMeta{
-								Name:      userDataSecretName,
-								Namespace: namespace,
-							},
-							Data: map[string][]byte{userDataSecretDataKey: userData},
+							Name:      userDataSecretName,
+							Namespace: namespace,
+							Data:      map[string][]byte{userDataSecretDataKey: userData},
 						},
 					).
 					WithStatusSubresource(&extensionsv1alpha1.Worker{}).
@@ -721,10 +709,8 @@ var _ = Describe("Machines", func() {
 							Strategy: machinev1alpha1.MachineDeploymentStrategy{
 								Type: machinev1alpha1.RollingUpdateMachineDeploymentStrategyType,
 								RollingUpdate: &machinev1alpha1.RollingUpdateMachineDeployment{
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool1, 2, minPool1)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(0, maxSurgePool1, 2, maxPool1)),
-									},
+									MaxUnavailable: new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool1, 2, minPool1)),
+									MaxSurge:       new(worker.DistributePositiveIntOrPercent(0, maxSurgePool1, 2, maxPool1)),
 								},
 							},
 							Labels:                       labelsZone1,
@@ -741,10 +727,8 @@ var _ = Describe("Machines", func() {
 							Strategy: machinev1alpha1.MachineDeploymentStrategy{
 								Type: machinev1alpha1.RollingUpdateMachineDeploymentStrategyType,
 								RollingUpdate: &machinev1alpha1.RollingUpdateMachineDeployment{
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool1, 2, minPool1)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(1, maxSurgePool1, 2, maxPool1)),
-									},
+									MaxUnavailable: new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool1, 2, minPool1)),
+									MaxSurge:       new(worker.DistributePositiveIntOrPercent(1, maxSurgePool1, 2, maxPool1)),
 								},
 							},
 							Labels:                       labelsZone2,
@@ -763,10 +747,8 @@ var _ = Describe("Machines", func() {
 								Type: machinev1alpha1.InPlaceUpdateMachineDeploymentStrategyType,
 								InPlaceUpdate: &machinev1alpha1.InPlaceUpdateMachineDeployment{
 									OrchestrationType: machinev1alpha1.OrchestrationTypeAuto,
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool2, 2, minPool2)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(0, maxSurgePool2, 2, maxPool2)),
-									},
+									MaxUnavailable:    new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool2, 2, minPool2)),
+									MaxSurge:          new(worker.DistributePositiveIntOrPercent(0, maxSurgePool2, 2, maxPool2)),
 								},
 							},
 							Labels:                       labelsZone1,
@@ -785,10 +767,8 @@ var _ = Describe("Machines", func() {
 								Type: machinev1alpha1.InPlaceUpdateMachineDeploymentStrategyType,
 								InPlaceUpdate: &machinev1alpha1.InPlaceUpdateMachineDeployment{
 									OrchestrationType: machinev1alpha1.OrchestrationTypeAuto,
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool2, 2, minPool2)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(1, maxSurgePool2, 2, maxPool2)),
-									},
+									MaxUnavailable:    new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool2, 2, minPool2)),
+									MaxSurge:          new(worker.DistributePositiveIntOrPercent(1, maxSurgePool2, 2, maxPool2)),
 								},
 							},
 							Labels:                       labelsZone2,
@@ -807,10 +787,8 @@ var _ = Describe("Machines", func() {
 								Type: machinev1alpha1.InPlaceUpdateMachineDeploymentStrategyType,
 								InPlaceUpdate: &machinev1alpha1.InPlaceUpdateMachineDeployment{
 									OrchestrationType: machinev1alpha1.OrchestrationTypeManual,
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool2, 2, minPool2)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(0, maxSurgePool2, 2, maxPool2)),
-									},
+									MaxUnavailable:    new(worker.DistributePositiveIntOrPercent(0, maxUnavailablePool2, 2, minPool2)),
+									MaxSurge:          new(worker.DistributePositiveIntOrPercent(0, maxSurgePool2, 2, maxPool2)),
 								},
 							},
 							Labels:                       labelsZone1,
@@ -829,10 +807,8 @@ var _ = Describe("Machines", func() {
 								Type: machinev1alpha1.InPlaceUpdateMachineDeploymentStrategyType,
 								InPlaceUpdate: &machinev1alpha1.InPlaceUpdateMachineDeployment{
 									OrchestrationType: machinev1alpha1.OrchestrationTypeManual,
-									UpdateConfiguration: machinev1alpha1.UpdateConfiguration{
-										MaxUnavailable: new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool2, 2, minPool2)),
-										MaxSurge:       new(worker.DistributePositiveIntOrPercent(1, maxSurgePool2, 2, maxPool2)),
-									},
+									MaxUnavailable:    new(worker.DistributePositiveIntOrPercent(1, maxUnavailablePool2, 2, minPool2)),
+									MaxSurge:          new(worker.DistributePositiveIntOrPercent(1, maxSurgePool2, 2, maxPool2)),
 								},
 							},
 							Labels:                       labelsZone2,
@@ -921,10 +897,8 @@ var _ = Describe("Machines", func() {
 						applyLabelsAndPolicy := func(labels []stackitv1alpha1.MachineLabel) string {
 							w.Spec.Pools[0].Labels = utils.MergeStringMaps(w.Spec.Pools[0].Labels, map[string]string{"k1": "v1"})
 							workerConfig := &stackitv1alpha1.WorkerConfig{
-								TypeMeta: metav1.TypeMeta{
-									Kind:       "WorkerConfig",
-									APIVersion: stackitv1alpha1.SchemeGroupVersion.String(),
-								},
+								Kind:          "WorkerConfig",
+								APIVersion:    stackitv1alpha1.SchemeGroupVersion.String(),
 								MachineLabels: labels,
 							}
 							w.Spec.Pools[0].ProviderConfig = &runtime.RawExtension{
@@ -992,10 +966,8 @@ var _ = Describe("Machines", func() {
 					workerDelegate, _ = NewWorkerDelegate(c, scheme, chartApplier, "", w, cluster, customLabelDomain, mockIaaSClient)
 
 					machine = &machinev1alpha1.Machine{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      "machine-1",
-							Namespace: w.Namespace,
-						},
+						Name:      "machine-1",
+						Namespace: w.Namespace,
 						Spec: machinev1alpha1.MachineSpec{
 							Class: machinev1alpha1.ClassSpec{
 								Name: "machineclass",
@@ -1088,11 +1060,9 @@ var _ = Describe("Machines", func() {
 					expectedMigratedMachine := migratedMachine.DeepCopy()
 
 					pendingMachine := &machinev1alpha1.Machine{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:        "machine-2",
-							Namespace:   w.Namespace,
-							Annotations: map[string]string{"stackit.cloud/machine-should-be-migrated": "true", "stackit.cloud/migrated-machine": "true"},
-						},
+						Name:        "machine-2",
+						Namespace:   w.Namespace,
+						Annotations: map[string]string{"stackit.cloud/machine-should-be-migrated": "true", "stackit.cloud/migrated-machine": "true"},
 						Spec: machinev1alpha1.MachineSpec{
 							Class:      machinev1alpha1.ClassSpec{Name: "machineclass"},
 							ProviderID: "stackit://project-id-123/server-456",
@@ -1148,11 +1118,9 @@ var _ = Describe("Machines", func() {
 				It("should fail when migrating from stackit to openstack", func() {
 					cluster.Shoot.Annotations[feature.ShootUseSTACKITMachineControllerManager] = "false"
 					mc := machinev1alpha1.MachineClass{
-						ObjectMeta: metav1.ObjectMeta{
-							Name:      "machine-class",
-							Namespace: machine.Namespace,
-						},
-						Provider: stackit.Type,
+						Name:      "machine-class",
+						Namespace: machine.Namespace,
+						Provider:  stackit.Type,
 					}
 					Expect(c.Create(ctx, &mc)).To(Succeed())
 					Expect(workerDelegate.DeployMachineClasses(ctx)).To(MatchError(ContainSubstring("migration from machine-controller-manager-provider-stackit to machine-controller-manager-provider-openstack is not supported")))

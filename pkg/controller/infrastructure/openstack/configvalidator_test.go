@@ -23,7 +23,6 @@ import (
 	. "github.com/onsi/gomega/gstruct"
 	"go.uber.org/mock/gomock"
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -76,10 +75,8 @@ var _ = Describe("ConfigValidator", func() {
 		logger = log.Log.WithName("test")
 
 		infra = &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      name,
-				Namespace: namespace,
-			},
+			Name:      name,
+			Namespace: namespace,
 			Spec: extensionsv1alpha1.InfrastructureSpec{
 				Region: "region",
 				DefaultSpec: extensionsv1alpha1.DefaultSpec{
@@ -97,11 +94,9 @@ var _ = Describe("ConfigValidator", func() {
 			},
 		}
 		secret = &corev1.Secret{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      name,
-				Namespace: namespace,
-			},
-			Type: corev1.SecretTypeOpaque,
+			Name:      name,
+			Namespace: namespace,
+			Type:      corev1.SecretTypeOpaque,
 			Data: map[string][]byte{
 				openstack.DomainName: []byte(domainName),
 				openstack.TenantName: []byte(tenantName),

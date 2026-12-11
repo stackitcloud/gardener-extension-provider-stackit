@@ -11,7 +11,6 @@ import (
 	. "github.com/onsi/gomega"
 	iaas "github.com/stackitcloud/stackit-sdk-go/services/iaas/v2api"
 	"go.uber.org/mock/gomock"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit"
 	stackitclient "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit/client"
@@ -35,9 +34,7 @@ var _ = Describe("Bastion Resources", func() {
 		mockCtrl = gomock.NewController(GinkgoT())
 		mockIaaS = mock.NewMockIaaSClient(mockCtrl)
 		resources = &Resources{
-			Options: Options{
-				RootDiskSize: int64(13),
-			},
+			RootDiskSize:  int64(13),
 			IaaS:          mockIaaS,
 			SecurityGroup: nil,
 			Server:        nil,
@@ -286,9 +283,7 @@ var _ = Describe("Bastion Resources", func() {
 				resources.ResourceName = "test-resource"
 				resources.Labels = map[string]string{"test-labels-key": "test-labels-value"}
 				resources.Bastion = &extensionsv1alpha1.Bastion{
-					ObjectMeta: metav1.ObjectMeta{
-						Name: "test-bastion",
-					},
+					Name: "test-bastion",
 					Spec: extensionsv1alpha1.BastionSpec{
 						Ingress: nil, // keep it simple, just to make determineWantedSecurityGroupRules succeed
 					},
@@ -348,9 +343,7 @@ var _ = Describe("Bastion Resources", func() {
 			}
 			resources.WorkerSecurityGroupID = "test-rule"
 			resources.Bastion = &extensionsv1alpha1.Bastion{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "test-bastion",
-				},
+				Name: "test-bastion",
 			}
 			conflictingError := &stackitclient.Error{
 				StatusCode: http.StatusConflict,
@@ -370,9 +363,7 @@ var _ = Describe("Bastion Resources", func() {
 			}
 			resources.WorkerSecurityGroupID = "worker-security-group"
 			resources.Bastion = &extensionsv1alpha1.Bastion{
-				ObjectMeta: metav1.ObjectMeta{
-					Name: "test-bastion",
-				},
+				Name: "test-bastion",
 			}
 
 			expectedRule := &iaas.SecurityGroupRule{
