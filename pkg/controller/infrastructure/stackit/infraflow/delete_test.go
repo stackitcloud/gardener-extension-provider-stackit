@@ -39,10 +39,8 @@ var _ = Describe("STACKIT infraflow delete", func() {
 		Expect(stackitv1alpha1.AddToScheme(scheme)).To(Succeed())
 
 		infra := &extensionsv1alpha1.Infrastructure{
-			ObjectMeta: metav1.ObjectMeta{
-				Name:      "infra",
-				Namespace: "default",
-			},
+			Name:      "infra",
+			Namespace: "default",
 		}
 		fakeClient := fake.NewClientBuilder().WithScheme(scheme).WithObjects(infra).WithStatusSubresource(infra).Build()
 
