@@ -51,6 +51,7 @@ import (
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/helper"
 	stackitv1alpha1 "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/v1alpha1"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/feature"
+	infrainternal "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/internal/infrastructure"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit"
 )
@@ -419,6 +420,7 @@ func (vp *valuesProvider) GetConfigChartValues(
 	// We ONLY enable the cloud-controller-manager's route-controller when overlay: false AND
 	// the backend is NOT an BGP enabled backend.
 	// BECAUSE BGP will propagate routes locally on the nodes via BGP instead of using the Router (static routes)
+	// Also we cannot enable openstack route-controller when a shoot is in an SNA network.
 	overlayEnabled, err := vp.isOverlayEnabled(cluster.Shoot.Spec.Networking)
 	if err != nil {
 		return nil, fmt.Errorf("could not determine overlay status: %v", err)
@@ -427,7 +429,13 @@ func (vp *valuesProvider) GetConfigChartValues(
 	if err != nil {
 		return nil, fmt.Errorf("could not determine if BGP is enabled: %v", err)
 	}
+
 	useRouteController := !overlayEnabled && !BGPEnabled
+
+	// We can never manage routes via openstack in SNA case
+	if getCCMController(controlPlaneConfig) == stackitv1alpha1.OPENSTACK && infrainternal.IsSNAShoot(cluster.Shoot.Labels) {
+		useRouteController = false
+	}
 
 	return getConfigChartValues(infraStatus, cloudProfileConfig, controlPlaneConfig, cluster, cp, osCredentials, useRouteController)
 }
