@@ -67,16 +67,6 @@ func (c *Config) ApplyETCDStorage(etcdStorage *config.ETCDStorage) {
 	*etcdStorage = c.Config.ETCD.Storage
 }
 
-// ApplyRegistryCaches sets the given Registry Cache configurations.
-func (c *Config) ApplyRegistryCaches(regCaches *[]config.RegistryCacheConfiguration) {
-	//nolint:staticcheck // SA1019: deprecated will be removed later
-	if len(c.Config.RegistryCaches) == 0 {
-		return
-	}
-	//nolint:staticcheck // SA1019: deprecated will be removed later
-	*regCaches = c.Config.RegistryCaches
-}
-
 // ApplyCustomLabelDomain sets the custom label domain configuration for infrastructure resources.
 func (c *Config) ApplyCustomLabelDomain(customLabelDomain *string) {
 	*customLabelDomain = c.Config.CustomLabelDomain

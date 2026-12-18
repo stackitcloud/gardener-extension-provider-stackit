@@ -25,12 +25,6 @@ type ControllerConfiguration struct {
 	// HealthCheckConfig is the config for the health check controller
 	HealthCheckConfig *healthcheckconfig.HealthCheckConfig
 
-	// RegistryCaches optionally configures a container registry cache(s) that will be
-	// configured on every shoot machine at boot time (and reconciled while its running).
-	//
-	// Deprecated: will be removed in a future version
-	RegistryCaches []RegistryCacheConfiguration
-
 	// CustomLabelDomain is the domain prefix for custom labels applied to STACKIT infrastructure resources.
 	// For example, cluster labels will use "<domain>/cluster" (default: "kubernetes.io").
 	// NOTE: Only change this if you know what you are doing!!
@@ -58,16 +52,4 @@ type ETCDStorage struct {
 type ETCDBackup struct {
 	// Schedule is the etcd backup schedule.
 	Schedule *string
-}
-
-// RegistryCacheConfiguration configures a single registry cache.
-type RegistryCacheConfiguration struct {
-	// Server is the URL of the upstream registry.
-	Server string
-	// Cache is the URL of the cache registry.
-	Cache string
-	// CABundle optionally specifies a CA Bundle to trust when connecting to the cache registry.
-	CABundle []byte
-	// Capabilities optionally specifies what operations the cache registry is capable of.
-	Capabilities []string
 }
