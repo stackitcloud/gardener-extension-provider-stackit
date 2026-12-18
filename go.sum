@@ -578,8 +578,8 @@ github.com/spf13/pflag v1.0.5/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An
 github.com/spf13/pflag v1.0.9/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
 github.com/spf13/pflag v1.1.0 h1:6W6MbVUrnMb8PEhjkqwsVLY7ryuzRfFHF4mQd7L94ag=
 github.com/spf13/pflag v1.1.0/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
-github.com/stackitcloud/stackit-sdk-go/core v0.27.2 h1:jfVARlOHwNVsycx8v9TAlL/+pzLwJOzV40UiE+HWHQA=
-github.com/stackitcloud/stackit-sdk-go/core v0.27.2/go.mod h1:SzK1EGzuBP/MUgUxLyR0mmqOO3h0RbDH6bst7eyqkXE=
+github.com/stackitcloud/stackit-sdk-go/core v0.27.3 h1:BgaCduJ/kPgCMwwqAchd2OZegtCUW/Dx0huFdwcDDl0=
+github.com/stackitcloud/stackit-sdk-go/core v0.27.3/go.mod h1:SzK1EGzuBP/MUgUxLyR0mmqOO3h0RbDH6bst7eyqkXE=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.1 h1:Zp3XgGjYgGkpWdAw+y+KyjoUzgPB4S9xF6y5RPD2754=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.1/go.mod h1:mKDsKQbHyB90KrYROABzKMl+cVdOvTuAgLI/WXHjVUE=
 github.com/stackitcloud/stackit-sdk-go/services/authorization v0.17.0 h1:z/aDqKBB4TxMkHslT/DvQCkrlr+ttP9jsQ58zMKLrAk=
@@ -588,8 +588,8 @@ github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.3 h1:M9+gHMO1
 github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.3/go.mod h1:vdnFD5GgaTp60s1kkRuH9+GYZ07V9Ck3HZe5h7z9klU=
 github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3 h1:0BbjMmrj71bVWqTvcD/btjg7/lYT5DYPcHtrqr2zRqA=
 github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3/go.mod h1:RB/Iq7H9mme7qnRVWzYOtP86NLSvPzkCOteuniuin6g=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0 h1:2KvFpXbAw+ZzbYC9NbaRKAroFxjNMgRdWhpR7tLfqzo=
-github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0/go.mod h1:ls275Sew3qXlnH9J02ft5Ui3FsLg55SQiyp7cvj2J18=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.1 h1:npaP7b+Q7yMCjI2JjLsrX5MTiuC1xURo57OqH0NLshs=
+github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.1/go.mod h1:I72zDUzuoKGRRkgSRlzJ9KuFFJCRhoTtP/2KWKkcT3Q=
 github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.18.0 h1:ZMbUFmmK4s+kLgUTxPfKjtCWi6EV+9ekMvUfVdCnbrM=
 github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.18.0/go.mod h1:SkKTUALEk6nTEqqkGfHI6IAouAFvRgHF5d6rlGneaYM=
 github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.3 h1:q/c+G5MibTCPTxbPpauZlbTpLkRWNdJS2GMT5zn94u0=
