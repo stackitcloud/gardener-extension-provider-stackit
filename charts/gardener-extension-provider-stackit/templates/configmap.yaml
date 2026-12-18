@@ -25,7 +25,3 @@ data:
 {{- if .Values.config.etcd.backup }}
 {{ toYaml .Values.config.etcd.backup | indent 6 }}
 {{- end }}
-  {{- with .Values.config.registryCaches }}
-    registryCaches:
-      {{- toYaml . | nindent 6 }}
-  {{- end }}

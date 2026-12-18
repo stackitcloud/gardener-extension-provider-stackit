@@ -200,7 +200,7 @@ var _ = Describe("Ensurer", func() {
 
 	BeforeEach(func() {
 		ctrl = gomock.NewController(GinkgoT())
-		ensurer = NewEnsurer(nil, logger)
+		ensurer = NewEnsurer(logger)
 	})
 
 	AfterEach(func() {
@@ -433,7 +433,7 @@ WantedBy=multi-user.target
 
 		It("should add additional units if resolvConfOptions field is not set", func() {
 			// Create ensurer
-			ensurer := NewEnsurer(nil, logger)
+			ensurer := NewEnsurer(logger)
 
 			// Call EnsureAdditionalUnits method and check the result
 			err := ensurer.EnsureAdditionalUnits(ctx, eContextK8s127, &units, nil)
@@ -451,7 +451,7 @@ WantedBy=multi-user.target
 			)
 
 			// Create ensurer
-			ensurer := NewEnsurer(nil, logger)
+			ensurer := NewEnsurer(logger)
 
 			// Call EnsureAdditionalUnits method and check the result
 			err := ensurer.EnsureAdditionalUnits(ctx, eContextK8s127WithResolvConfOptions, &units, nil)
@@ -484,7 +484,7 @@ WantedBy=multi-user.target
 		It("should add additional files to the current ones if resolvConfOptions field is not set", func() {
 			files := []extensionsv1alpha1.File{oldFile}
 			// Create ensurer
-			ensurer := NewEnsurer(nil, logger)
+			ensurer := NewEnsurer(logger)
 
 			// Call EnsureAdditionalFiles method and check the result
 			err := ensurer.EnsureAdditionalFiles(ctx, eContextK8s127, &files, nil)
@@ -495,7 +495,7 @@ WantedBy=multi-user.target
 			files := []extensionsv1alpha1.File{oldFile}
 
 			// Create ensurer
-			ensurer := NewEnsurer(nil, logger)
+			ensurer := NewEnsurer(logger)
 
 			// Call EnsureAdditionalFiles method and check the result
 			err := ensurer.EnsureAdditionalFiles(ctx, eContextK8s127WithResolvConfOptions, &files, nil)
@@ -510,7 +510,7 @@ WantedBy=multi-user.target
 			)
 
 			// Create ensurer
-			ensurer := NewEnsurer(nil, logger)
+			ensurer := NewEnsurer(logger)
 
 			// Call EnsureAdditionalFiles method and check the result
 			err := ensurer.EnsureAdditionalFiles(ctx, eContextK8s127WithResolvConfOptions, &files, nil)
@@ -540,7 +540,7 @@ WantedBy=multi-user.target
 		})
 
 		BeforeEach(func() {
-			ensurer = NewEnsurer(nil, logger)
+			ensurer = NewEnsurer(logger)
 			DeferCleanup(testutils.WithVar(&ImageVector, imagevector.ImageVector{{
 				Name:       "machine-controller-manager-provider-openstack",
 				Repository: new("foo"),
@@ -585,7 +585,7 @@ WantedBy=multi-user.target
 		})
 
 		BeforeEach(func() {
-			ensurer = NewEnsurer(nil, logger)
+			ensurer = NewEnsurer(logger)
 			DeferCleanup(testutils.WithVar(&ImageVector, imagevector.ImageVector{{
 				Name:       "machine-controller-manager-provider-stackit",
 				Repository: new("foo"),
@@ -657,7 +657,7 @@ WantedBy=multi-user.target
 		})
 
 		BeforeEach(func() {
-			ensurer = NewEnsurer(nil, logger)
+			ensurer = NewEnsurer(logger)
 			DeferCleanup(testutils.WithVar(&ImageVector, imagevector.ImageVector{{
 				Name:       "machine-controller-manager-provider-stackit",
 				Repository: new("foo"),
@@ -700,7 +700,7 @@ WantedBy=multi-user.target
 		})
 
 		BeforeEach(func() {
-			ensurer = NewEnsurer(nil, logger)
+			ensurer = NewEnsurer(logger)
 		})
 
 		It("should inject the sidecar container policy", func() {

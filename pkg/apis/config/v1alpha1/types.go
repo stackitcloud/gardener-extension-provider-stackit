@@ -28,11 +28,6 @@ type ControllerConfiguration struct {
 	// +optional
 	HealthCheckConfig *healthcheckconfigv1alpha1.HealthCheckConfig `json:"healthCheckConfig,omitempty"`
 
-	// RegistryCaches optionally configures a container registry cache(s) that will be
-	// configured on every shoot machine at boot time (and reconciled while its running).
-	// +optional
-	RegistryCaches []RegistryCacheConfiguration `json:"registryCaches,omitempty"`
-
 	// CustomLabelDomain is the domain prefix for custom labels applied to STACKIT infrastructure resources.
 	// For example, cluster labels will use "<domain>/cluster" (default: "kubernetes.io").
 	// +optional
@@ -62,16 +57,4 @@ type ETCDBackup struct {
 	// Schedule is the etcd backup schedule.
 	// +optional
 	Schedule *string `json:"schedule,omitempty"`
-}
-
-// RegistryCacheConfiguration configures a single registry cache.
-type RegistryCacheConfiguration struct {
-	// Server is the URL of the upstream registry.
-	Server string `json:"server"`
-	// Cache is the URL of the cache registry.
-	Cache string `json:"cache"`
-	// CABundle optionally specifies a CA Bundle to trust when connecting to the cache registry.
-	CABundle []byte `json:"caBundle,omitempty"`
-	// Capabilities optionally specifies what operations the cache registry is capable of.
-	Capabilities []string `json:"capabilities,omitempty"`
 }

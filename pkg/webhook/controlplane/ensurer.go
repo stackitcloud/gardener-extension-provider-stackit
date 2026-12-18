@@ -26,13 +26,11 @@ import (
 	"k8s.io/utils/ptr"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/imagevector"
-	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/config"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/helper"
 	stackitv1alpha1 "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/v1alpha1"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/feature"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit"
-	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/webhook/controlplane/registrycache"
 )
 
 const (
@@ -41,19 +39,15 @@ const (
 )
 
 // NewEnsurer creates a new controlplane ensurer.
-func NewEnsurer(regCaches []config.RegistryCacheConfiguration, logger logr.Logger) genericmutator.Ensurer {
+func NewEnsurer(logger logr.Logger) genericmutator.Ensurer {
 	return &ensurer{
 		logger: logger.WithName("openstack-controlplane-ensurer"),
-		regCacheEnsurer: &registrycache.Ensurer{
-			Caches: regCaches,
-		},
 	}
 }
 
 type ensurer struct {
 	genericmutator.NoopEnsurer
-	logger          logr.Logger
-	regCacheEnsurer *registrycache.Ensurer
+	logger logr.Logger
 }
 
 // ImageVector is exposed for testing.
@@ -316,29 +310,11 @@ ExecStart=/opt/bin/update-resolv-conf.sh
 	})
 }
 
-func (e *ensurer) EnsureAdditionalProvisionFiles(ctx context.Context, gctx gcontext.GardenContext, newObj, _ *[]extensionsv1alpha1.File) error {
-	cluster, err := gctx.GetCluster(ctx)
-	if err != nil {
-		return err
-	}
-	if registrycache.ShouldEnsure(cluster.Shoot) {
-		if err := e.regCacheEnsurer.EnsureCaches(newObj); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // EnsureAdditionalFiles ensures that additional required system files are added.
 func (e *ensurer) EnsureAdditionalFiles(ctx context.Context, gctx gcontext.GardenContext, newObj, _ *[]extensionsv1alpha1.File) error {
 	cluster, err := gctx.GetCluster(ctx)
 	if err != nil {
 		return err
-	}
-	if registrycache.ShouldEnsure(cluster.Shoot) {
-		if err := e.regCacheEnsurer.EnsureCaches(newObj); err != nil {
-			return err
-		}
 	}
 	cloudProfileConfig, err := getCloudProfileConfig(cluster)
 	if err != nil {

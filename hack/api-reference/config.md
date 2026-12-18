@@ -64,18 +64,6 @@ ControllerConfiguration defines the configuration for the STACKIT provider.
 </tr>
 <tr>
 <td>
-<code>registryCaches</code></br>
-<em>
-<a href="#registrycacheconfiguration">RegistryCacheConfiguration</a> array
-</em>
-</td>
-<td>
-<em>(Optional)</em>
-<p>RegistryCaches optionally configures a container registry cache(s) that will be<br />configured on every shoot machine at boot time (and reconciled while its running).</p>
-</td>
-</tr>
-<tr>
-<td>
 <code>customLabelDomain</code></br>
 <em>
 string
@@ -225,75 +213,4 @@ string
 
 </tbody>
 </table>
-
-
-<h3 id="registrycacheconfiguration">RegistryCacheConfiguration
-</h3>
-
-
-<p>
-(<em>Appears on:</em><a href="#controllerconfiguration">ControllerConfiguration</a>)
-</p>
-
-<p>
-RegistryCacheConfiguration configures a single registry cache.
-</p>
-
-<table>
-<thead>
-<tr>
-<th>Field</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-
-<tr>
-<td>
-<code>server</code></br>
-<em>
-string
-</em>
-</td>
-<td>
-<p>Server is the URL of the upstream registry.</p>
-</td>
-</tr>
-<tr>
-<td>
-<code>cache</code></br>
-<em>
-string
-</em>
-</td>
-<td>
-<p>Cache is the URL of the cache registry.</p>
-</td>
-</tr>
-<tr>
-<td>
-<code>caBundle</code></br>
-<em>
-integer array
-</em>
-</td>
-<td>
-<p>CABundle optionally specifies a CA Bundle to trust when connecting to the cache registry.</p>
-</td>
-</tr>
-<tr>
-<td>
-<code>capabilities</code></br>
-<em>
-string array
-</em>
-</td>
-<td>
-<p>Capabilities optionally specifies what operations the cache registry is capable of.</p>
-</td>
-</tr>
-
-</tbody>
-</table>
-
 
