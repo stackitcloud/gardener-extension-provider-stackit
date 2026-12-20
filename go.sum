@@ -185,8 +185,8 @@ github.com/gardener/etcd-druid/api v0.39.2 h1:zP4WQdrhh09YGjamoBqss8gmjyT6c1BGwN
 github.com/gardener/etcd-druid/api v0.39.2/go.mod h1:HsqEM/h4XuxPC4cFDm20V9TPAUqv0tjtnzds/nZ5p7Y=
 github.com/gardener/gardener v1.156.0 h1:n8DNiWcah537yewZWk/3sgEE2Ifg4niLmlEzswJAlCI=
 github.com/gardener/gardener v1.156.0/go.mod h1:Wjc05vzmmKQ8J4hkbm4PB2qVpTh/3iUnnQNksh4pHp0=
-github.com/gardener/gardener-extension-networking-calico v1.62.0 h1:dIesJkev3mGfwR0rkT1uvurrkpk2vAGqlS799nO5OyY=
-github.com/gardener/gardener-extension-networking-calico v1.62.0/go.mod h1:lfNXMF3nHuBO8oX6OWIeILv/fdB5hoeYv7T2dCDbQEI=
+github.com/gardener/gardener-extension-networking-calico v1.63.0 h1:PJZaJ1RTu8t0gJVd5ynI84gcNQUnHI+e9x1hcI+YE1c=
+github.com/gardener/gardener-extension-networking-calico v1.63.0/go.mod h1:lfNXMF3nHuBO8oX6OWIeILv/fdB5hoeYv7T2dCDbQEI=
 github.com/gardener/gardener/hack/tools v1.156.0 h1:+ZODjvlTC6yKN8A87bDgZpwOiv7VJjUVCshLHDHdnBg=
 github.com/gardener/gardener/hack/tools v1.156.0/go.mod h1:zUlnD3ICVVOmTRO8MepPmW62wcnCypEdoTe4gw5gr7k=
 github.com/gardener/gardener/pkg/apis v1.156.0 h1:/jrw9YHOYFawnN23xmYzw42tKDkqGzkH1jF1PRNf3Do=
