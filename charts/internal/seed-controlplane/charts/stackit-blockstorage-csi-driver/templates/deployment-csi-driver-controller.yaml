@@ -349,7 +349,7 @@ spec:
       - name: cloud-provider-config
         configMap:
           defaultMode: 420
-          name: {{ .Values.prefix }}-cloud-provider-config
+          name: {{ .Values.prefix }}-controller-cloud-provider-config
       - name: cloudprofile-ca
         secret:
           optional: true
