@@ -17,7 +17,7 @@ require (
 	github.com/gophercloud/gophercloud/v2 v2.16.0
 	github.com/gophercloud/utils/v2 v2.0.0-20261130144151-10bef8345b5d
 	github.com/onsi/ginkgo/v2 v2.39.1
-	github.com/onsi/gomega v1.47.1
+	github.com/onsi/gomega v1.47.2
 	github.com/pelletier/go-toml/v2 v2.4.3
 	github.com/pkg/errors v0.9.1
 	github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring v0.94.2
