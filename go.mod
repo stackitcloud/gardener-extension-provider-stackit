@@ -25,9 +25,9 @@ require (
 	github.com/prometheus/client_model v0.6.3
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/stackitcloud/stackit-sdk-go/core v0.27.2
+	github.com/stackitcloud/stackit-sdk-go/core v0.27.3
 	github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.1
-	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.17.0
+	github.com/stackitcloud/stackit-sdk-go/services/authorization v0.17.1
 	github.com/stackitcloud/stackit-sdk-go/services/certificates v1.10.3
 	github.com/stackitcloud/stackit-sdk-go/services/dns v0.26.3
 	github.com/stackitcloud/stackit-sdk-go/services/iaas v1.17.0
