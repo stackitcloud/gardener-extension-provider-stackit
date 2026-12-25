@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.prefix }}-cloud-provider-config
+  name: {{ .Values.prefix }}-controller-cloud-provider-config
   namespace: {{ .Release.Namespace }}
 data:
   cloud.yaml: |-
