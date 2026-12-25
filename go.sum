@@ -578,8 +578,8 @@ github.com/spf13/pflag v1.0.5/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An
 github.com/spf13/pflag v1.0.9/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
 github.com/spf13/pflag v1.1.0 h1:6W6MbVUrnMb8PEhjkqwsVLY7ryuzRfFHF4mQd7L94ag=
 github.com/spf13/pflag v1.1.0/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
-github.com/stackitcloud/stackit-sdk-go/core v0.27.2 h1:jfVARlOHwNVsycx8v9TAlL/+pzLwJOzV40UiE+HWHQA=
-github.com/stackitcloud/stackit-sdk-go/core v0.27.2/go.mod h1:SzK1EGzuBP/MUgUxLyR0mmqOO3h0RbDH6bst7eyqkXE=
+github.com/stackitcloud/stackit-sdk-go/core v0.27.3 h1:BgaCduJ/kPgCMwwqAchd2OZegtCUW/Dx0huFdwcDDl0=
+github.com/stackitcloud/stackit-sdk-go/core v0.27.3/go.mod h1:SzK1EGzuBP/MUgUxLyR0mmqOO3h0RbDH6bst7eyqkXE=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.1 h1:Zp3XgGjYgGkpWdAw+y+KyjoUzgPB4S9xF6y5RPD2754=
 github.com/stackitcloud/stackit-sdk-go/services/alb v0.21.1/go.mod h1:mKDsKQbHyB90KrYROABzKMl+cVdOvTuAgLI/WXHjVUE=
 github.com/stackitcloud/stackit-sdk-go/services/authorization v0.17.0 h1:z/aDqKBB4TxMkHslT/DvQCkrlr+ttP9jsQ58zMKLrAk=
