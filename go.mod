@@ -7,7 +7,7 @@ require (
 	github.com/coreos/go-systemd/v22 v22.8.0
 	github.com/gardener/etcd-druid/api v0.39.2
 	github.com/gardener/gardener v1.156.0
-	github.com/gardener/gardener-extension-networking-calico v1.62.0
+	github.com/gardener/gardener-extension-networking-calico v1.63.0
 	github.com/gardener/gardener/hack/tools v1.156.0
 	github.com/gardener/gardener/pkg/apis v1.156.0
 	github.com/gardener/machine-controller-manager v0.63.1
