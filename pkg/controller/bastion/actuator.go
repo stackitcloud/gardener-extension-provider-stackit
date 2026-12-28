@@ -144,19 +144,3 @@ func (a *Actuator) getResources(ctx context.Context, log logr.Logger, bastion *e
 
 	return r, nil
 }
-
-func (a *Actuator) getStackitCredentials(ctx context.Context, bastion *extensionsv1alpha1.Bastion) (*stackit.Credentials, error) {
-	secret := &corev1.Secret{}
-	key := client.ObjectKey{Namespace: bastion.Namespace, Name: v1beta1constants.SecretNameCloudProvider}
-
-	if err := a.Client.Get(ctx, key, secret); err != nil {
-		return nil, fmt.Errorf("error reading %q secret: %w", v1beta1constants.SecretNameCloudProvider, err)
-	}
-
-	credentials, err := stackit.ReadCredentialsSecret(secret)
-	if err != nil {
-		return nil, fmt.Errorf("error reading STACKIT credentials: %w", err)
-	}
-
-	return credentials, nil
-}

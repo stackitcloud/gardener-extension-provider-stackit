@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Masterminds/semver/v3"
 	calicov1alpha1 "github.com/gardener/gardener-extension-networking-calico/pkg/apis/calico/v1alpha1"
 	"github.com/gardener/gardener-extension-networking-calico/pkg/calico"
 	extensionscontroller "github.com/gardener/gardener/extensions/pkg/controller"
@@ -39,9 +38,7 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/serializer"
 	"k8s.io/apimachinery/pkg/types"
-	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	vpaautoscalingv1 "k8s.io/autoscaler/vertical-pod-autoscaler/pkg/apis/autoscaling.k8s.io/v1"
-	"k8s.io/client-go/rest"
 	"k8s.io/utils/ptr"
 	k8sclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -74,14 +71,6 @@ const (
 	STACKITLBClusterLabelKey  = "cluster.stackit.cloud"
 	STACKITALBClusterLabelKey = "cluster.stackit.cloud"
 )
-
-var constraintK8sEquals129 *semver.Constraints
-
-func init() {
-	var err error
-	constraintK8sEquals129, err = semver.NewConstraint("= 1.29-0")
-	utilruntime.Must(err)
-}
 
 func secretConfigsFunc(namespace string) []extensionssecretmanager.SecretConfigWithOptions {
 	return []extensionssecretmanager.SecretConfigWithOptions{
@@ -380,7 +369,6 @@ func NewValuesProvider(mgr manager.Manager, customLabelDomain string, csiCompati
 type valuesProvider struct {
 	genericactuator.NoopValuesProvider
 	client                  k8sclient.Client
-	config                  *rest.Config
 	decoder                 runtime.Decoder
 	customLabelDomain       string
 	csiCompatibilityHandler CSICompatibilityHandler
@@ -737,12 +725,6 @@ func (vp *valuesProvider) getControlPlaneChartValues(ctx context.Context, cpConf
 	stackitccm, err := getSTACKITCCMChartValues(cpConfig, cp, cluster, infra, stackitCredentialsConfig, stackitRegion, &ccmAPIEndpoints, checksums, scaledDown, vp.customLabelDomain)
 	if err != nil {
 		return nil, err
-	}
-	if stackitccm == nil {
-		// NOTE: ensure deletion of STACKIT CCM deployment, if not enabled
-		if err := vp.deleteControlPlaneComponentsForGivenChart(ctx, cp.Namespace, openstack.STACKITCloudControllerManagerName); err != nil {
-			return nil, err
-		}
 	}
 
 	podIdentityWebhook, err := getPodIdentityWebhookChartValues(cluster, secretsReader, scaledDown)
