@@ -63,9 +63,6 @@ providerSpec:
 {{- if $machineClass.rootDiskType}}
     rootDiskType: {{ $machineClass.rootDiskType }}
 {{- end }}
-{{- if $machineClass.serverGroupID }}
-    serverGroupID: {{ $machineClass.serverGroupID }}
-{{- end }}
     securityGroups:
 {{ toYaml $machineClass.securityGroups | indent 4 }}
 {{- if $machineClass.tags }}
