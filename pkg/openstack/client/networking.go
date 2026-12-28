@@ -9,9 +9,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/attributestags"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/external"
-	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/floatingips"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/groups"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/rules"
@@ -107,42 +105,6 @@ func (c *NetworkingClient) CreateNetwork(ctx context.Context, opts networks.Crea
 // DeleteNetwork deletes a network
 func (c *NetworkingClient) DeleteNetwork(ctx context.Context, networkID string) error {
 	return networks.Delete(ctx, c.client, networkID).ExtractErr()
-}
-
-// CreateFloatingIP create floating ip
-func (c *NetworkingClient) CreateFloatingIP(ctx context.Context, createOpts floatingips.CreateOpts) (*floatingips.FloatingIP, error) {
-	return floatingips.Create(ctx, c.client, createOpts).Extract()
-}
-
-// ListFip returns a list of all network info
-func (c *NetworkingClient) ListFip(ctx context.Context, listOpts floatingips.ListOpts) ([]floatingips.FloatingIP, error) {
-	allPages, err := floatingips.List(c.client, listOpts).AllPages(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return floatingips.ExtractFloatingIPs(allPages)
-}
-
-// GetFipByName returns floating IP info by floatingip name
-func (c *NetworkingClient) GetFipByName(ctx context.Context, name string) ([]floatingips.FloatingIP, error) {
-	listOpts := floatingips.ListOpts{
-		Description: name,
-	}
-	return c.ListFip(ctx, listOpts)
-}
-
-// DeleteFloatingIP delete floatingip by floatingip id
-func (c *NetworkingClient) DeleteFloatingIP(ctx context.Context, id string) error {
-	return floatingips.Delete(ctx, c.client, id).ExtractErr()
-}
-
-// ListRules returns a list of security group rules
-func (c *NetworkingClient) ListRules(ctx context.Context, listOpts rules.ListOpts) ([]rules.SecGroupRule, error) {
-	allPages, err := rules.List(c.client, listOpts).AllPages(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return rules.ExtractRules(allPages)
 }
 
 // CreateRule create security group rule
@@ -315,10 +277,4 @@ func (c *NetworkingClient) GetRouterInterfacePortsByNetwork(ctx context.Context,
 		return nil, err
 	}
 	return list, nil
-}
-
-// AddTag adds a tag to the resource specified by resourceType and resourceID
-func (c *NetworkingClient) AddTag(ctx context.Context, resourceType string, resourceID string, tag string) error {
-	result := attributestags.Add(ctx, c.client, resourceType, resourceID, tag)
-	return result.Err
 }

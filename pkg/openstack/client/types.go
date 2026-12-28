@@ -10,9 +10,6 @@ import (
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/keypairs"
-	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servergroups"
-	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servers"
-	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/floatingips"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/groups"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/rules"
@@ -49,18 +46,6 @@ type Factory interface {
 
 // Compute describes the operations of a client interacting with OpenStack's Compute service.
 type Compute interface {
-	CreateServerGroup(ctx context.Context, name, policy string) (*servergroups.ServerGroup, error)
-	GetServerGroup(ctx context.Context, id string) (*servergroups.ServerGroup, error)
-	DeleteServerGroup(ctx context.Context, id string) error
-	// Server
-	CreateServer(ctx context.Context, createOpts servers.CreateOpts) (*servers.Server, error)
-	DeleteServer(ctx context.Context, id string) error
-	ListServerGroups(ctx context.Context) ([]servergroups.ServerGroup, error)
-	FindServersByName(ctx context.Context, name string) ([]servers.Server, error)
-
-	// Flavor
-	FindFlavorID(ctx context.Context, name string) (string, error)
-
 	// KeyPairs
 	CreateKeyPair(ctx context.Context, name, publicKey string) (*keypairs.KeyPair, error)
 	GetKeyPair(ctx context.Context, name string) (*keypairs.KeyPair, error)
@@ -79,11 +64,6 @@ type Networking interface {
 	GetNetworkByName(ctx context.Context, name string) ([]networks.Network, error)
 	GetNetworkByID(ctx context.Context, id string) (*networks.Network, error)
 	DeleteNetwork(ctx context.Context, networkID string) error
-	// FloatingIP
-	CreateFloatingIP(ctx context.Context, createOpts floatingips.CreateOpts) (*floatingips.FloatingIP, error)
-	DeleteFloatingIP(ctx context.Context, id string) error
-	ListFip(ctx context.Context, listOpts floatingips.ListOpts) ([]floatingips.FloatingIP, error)
-	GetFipByName(ctx context.Context, name string) ([]floatingips.FloatingIP, error)
 	// Security Group
 	CreateSecurityGroup(ctx context.Context, listOpts groups.CreateOpts) (*groups.SecGroup, error)
 	DeleteSecurityGroup(ctx context.Context, groupID string) error
@@ -92,7 +72,6 @@ type Networking interface {
 	GetSecurityGroupByName(ctx context.Context, name string) ([]groups.SecGroup, error)
 	// Security Group rules
 	CreateRule(ctx context.Context, createOpts rules.CreateOpts) (*rules.SecGroupRule, error)
-	ListRules(ctx context.Context, listOpts rules.ListOpts) ([]rules.SecGroupRule, error)
 	DeleteRule(ctx context.Context, ruleID string) error
 	// Routers
 	GetRouterByID(ctx context.Context, id string) (*routers.Router, error)
@@ -113,8 +92,6 @@ type Networking interface {
 	GetPort(ctx context.Context, portID string) (*ports.Port, error)
 	GetRouterInterfacePort(ctx context.Context, routerID, subnetID string) (*ports.Port, error)
 	GetRouterInterfacePortsByNetwork(ctx context.Context, networkID string) ([]ports.Port, error)
-	// Tags
-	AddTag(ctx context.Context, resourceType string, resourceID string, tag string) error
 }
 
 // FactoryFactory creates instances of Factory.

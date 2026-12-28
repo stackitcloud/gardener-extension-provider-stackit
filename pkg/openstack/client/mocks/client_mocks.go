@@ -14,9 +14,6 @@ import (
 	reflect "reflect"
 
 	keypairs "github.com/gophercloud/gophercloud/v2/openstack/compute/v2/keypairs"
-	servergroups "github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servergroups"
-	servers "github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servers"
-	floatingips "github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/floatingips"
 	routers "github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	groups "github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/groups"
 	rules "github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/rules"
@@ -168,36 +165,6 @@ func (mr *MockComputeMockRecorder) CreateKeyPair(ctx, name, publicKey any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateKeyPair", reflect.TypeOf((*MockCompute)(nil).CreateKeyPair), ctx, name, publicKey)
 }
 
-// CreateServer mocks base method.
-func (m *MockCompute) CreateServer(ctx context.Context, createOpts servers.CreateOpts) (*servers.Server, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateServer", ctx, createOpts)
-	ret0, _ := ret[0].(*servers.Server)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// CreateServer indicates an expected call of CreateServer.
-func (mr *MockComputeMockRecorder) CreateServer(ctx, createOpts any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateServer", reflect.TypeOf((*MockCompute)(nil).CreateServer), ctx, createOpts)
-}
-
-// CreateServerGroup mocks base method.
-func (m *MockCompute) CreateServerGroup(ctx context.Context, name, policy string) (*servergroups.ServerGroup, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateServerGroup", ctx, name, policy)
-	ret0, _ := ret[0].(*servergroups.ServerGroup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// CreateServerGroup indicates an expected call of CreateServerGroup.
-func (mr *MockComputeMockRecorder) CreateServerGroup(ctx, name, policy any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateServerGroup", reflect.TypeOf((*MockCompute)(nil).CreateServerGroup), ctx, name, policy)
-}
-
 // DeleteKeyPair mocks base method.
 func (m *MockCompute) DeleteKeyPair(ctx context.Context, name string) error {
 	m.ctrl.T.Helper()
@@ -210,64 +177,6 @@ func (m *MockCompute) DeleteKeyPair(ctx context.Context, name string) error {
 func (mr *MockComputeMockRecorder) DeleteKeyPair(ctx, name any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteKeyPair", reflect.TypeOf((*MockCompute)(nil).DeleteKeyPair), ctx, name)
-}
-
-// DeleteServer mocks base method.
-func (m *MockCompute) DeleteServer(ctx context.Context, id string) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteServer", ctx, id)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// DeleteServer indicates an expected call of DeleteServer.
-func (mr *MockComputeMockRecorder) DeleteServer(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteServer", reflect.TypeOf((*MockCompute)(nil).DeleteServer), ctx, id)
-}
-
-// DeleteServerGroup mocks base method.
-func (m *MockCompute) DeleteServerGroup(ctx context.Context, id string) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteServerGroup", ctx, id)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// DeleteServerGroup indicates an expected call of DeleteServerGroup.
-func (mr *MockComputeMockRecorder) DeleteServerGroup(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteServerGroup", reflect.TypeOf((*MockCompute)(nil).DeleteServerGroup), ctx, id)
-}
-
-// FindFlavorID mocks base method.
-func (m *MockCompute) FindFlavorID(ctx context.Context, name string) (string, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FindFlavorID", ctx, name)
-	ret0, _ := ret[0].(string)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// FindFlavorID indicates an expected call of FindFlavorID.
-func (mr *MockComputeMockRecorder) FindFlavorID(ctx, name any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindFlavorID", reflect.TypeOf((*MockCompute)(nil).FindFlavorID), ctx, name)
-}
-
-// FindServersByName mocks base method.
-func (m *MockCompute) FindServersByName(ctx context.Context, name string) ([]servers.Server, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "FindServersByName", ctx, name)
-	ret0, _ := ret[0].([]servers.Server)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// FindServersByName indicates an expected call of FindServersByName.
-func (mr *MockComputeMockRecorder) FindServersByName(ctx, name any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindServersByName", reflect.TypeOf((*MockCompute)(nil).FindServersByName), ctx, name)
 }
 
 // GetKeyPair mocks base method.
@@ -283,36 +192,6 @@ func (m *MockCompute) GetKeyPair(ctx context.Context, name string) (*keypairs.Ke
 func (mr *MockComputeMockRecorder) GetKeyPair(ctx, name any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetKeyPair", reflect.TypeOf((*MockCompute)(nil).GetKeyPair), ctx, name)
-}
-
-// GetServerGroup mocks base method.
-func (m *MockCompute) GetServerGroup(ctx context.Context, id string) (*servergroups.ServerGroup, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetServerGroup", ctx, id)
-	ret0, _ := ret[0].(*servergroups.ServerGroup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetServerGroup indicates an expected call of GetServerGroup.
-func (mr *MockComputeMockRecorder) GetServerGroup(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetServerGroup", reflect.TypeOf((*MockCompute)(nil).GetServerGroup), ctx, id)
-}
-
-// ListServerGroups mocks base method.
-func (m *MockCompute) ListServerGroups(ctx context.Context) ([]servergroups.ServerGroup, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListServerGroups", ctx)
-	ret0, _ := ret[0].([]servergroups.ServerGroup)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListServerGroups indicates an expected call of ListServerGroups.
-func (mr *MockComputeMockRecorder) ListServerGroups(ctx any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListServerGroups", reflect.TypeOf((*MockCompute)(nil).ListServerGroups), ctx)
 }
 
 // MockNetworking is a mock of Networking interface.
@@ -352,35 +231,6 @@ func (m *MockNetworking) AddRouterInterface(ctx context.Context, routerID string
 func (mr *MockNetworkingMockRecorder) AddRouterInterface(ctx, routerID, addOpts any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddRouterInterface", reflect.TypeOf((*MockNetworking)(nil).AddRouterInterface), ctx, routerID, addOpts)
-}
-
-// AddTag mocks base method.
-func (m *MockNetworking) AddTag(ctx context.Context, resourceType, resourceID, tag string) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "AddTag", ctx, resourceType, resourceID, tag)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// AddTag indicates an expected call of AddTag.
-func (mr *MockNetworkingMockRecorder) AddTag(ctx, resourceType, resourceID, tag any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "AddTag", reflect.TypeOf((*MockNetworking)(nil).AddTag), ctx, resourceType, resourceID, tag)
-}
-
-// CreateFloatingIP mocks base method.
-func (m *MockNetworking) CreateFloatingIP(ctx context.Context, createOpts floatingips.CreateOpts) (*floatingips.FloatingIP, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "CreateFloatingIP", ctx, createOpts)
-	ret0, _ := ret[0].(*floatingips.FloatingIP)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// CreateFloatingIP indicates an expected call of CreateFloatingIP.
-func (mr *MockNetworkingMockRecorder) CreateFloatingIP(ctx, createOpts any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateFloatingIP", reflect.TypeOf((*MockNetworking)(nil).CreateFloatingIP), ctx, createOpts)
 }
 
 // CreateNetwork mocks base method.
@@ -456,20 +306,6 @@ func (m *MockNetworking) CreateSubnet(ctx context.Context, createOpts subnets.Cr
 func (mr *MockNetworkingMockRecorder) CreateSubnet(ctx, createOpts any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateSubnet", reflect.TypeOf((*MockNetworking)(nil).CreateSubnet), ctx, createOpts)
-}
-
-// DeleteFloatingIP mocks base method.
-func (m *MockNetworking) DeleteFloatingIP(ctx context.Context, id string) error {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "DeleteFloatingIP", ctx, id)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// DeleteFloatingIP indicates an expected call of DeleteFloatingIP.
-func (mr *MockNetworkingMockRecorder) DeleteFloatingIP(ctx, id any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteFloatingIP", reflect.TypeOf((*MockNetworking)(nil).DeleteFloatingIP), ctx, id)
 }
 
 // DeleteNetwork mocks base method.
@@ -570,21 +406,6 @@ func (m *MockNetworking) GetExternalNetworkNames(ctx context.Context) ([]string,
 func (mr *MockNetworkingMockRecorder) GetExternalNetworkNames(ctx any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExternalNetworkNames", reflect.TypeOf((*MockNetworking)(nil).GetExternalNetworkNames), ctx)
-}
-
-// GetFipByName mocks base method.
-func (m *MockNetworking) GetFipByName(ctx context.Context, name string) ([]floatingips.FloatingIP, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "GetFipByName", ctx, name)
-	ret0, _ := ret[0].([]floatingips.FloatingIP)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// GetFipByName indicates an expected call of GetFipByName.
-func (mr *MockNetworkingMockRecorder) GetFipByName(ctx, name any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetFipByName", reflect.TypeOf((*MockNetworking)(nil).GetFipByName), ctx, name)
 }
 
 // GetNetworkByID mocks base method.
@@ -722,21 +543,6 @@ func (mr *MockNetworkingMockRecorder) GetSubnetByID(ctx, id any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSubnetByID", reflect.TypeOf((*MockNetworking)(nil).GetSubnetByID), ctx, id)
 }
 
-// ListFip mocks base method.
-func (m *MockNetworking) ListFip(ctx context.Context, listOpts floatingips.ListOpts) ([]floatingips.FloatingIP, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListFip", ctx, listOpts)
-	ret0, _ := ret[0].([]floatingips.FloatingIP)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListFip indicates an expected call of ListFip.
-func (mr *MockNetworkingMockRecorder) ListFip(ctx, listOpts any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListFip", reflect.TypeOf((*MockNetworking)(nil).ListFip), ctx, listOpts)
-}
-
 // ListNetwork mocks base method.
 func (m *MockNetworking) ListNetwork(ctx context.Context, listOpts networks.ListOpts) ([]networks.Network, error) {
 	m.ctrl.T.Helper()
@@ -765,21 +571,6 @@ func (m *MockNetworking) ListRouters(ctx context.Context, listOpts routers.ListO
 func (mr *MockNetworkingMockRecorder) ListRouters(ctx, listOpts any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRouters", reflect.TypeOf((*MockNetworking)(nil).ListRouters), ctx, listOpts)
-}
-
-// ListRules mocks base method.
-func (m *MockNetworking) ListRules(ctx context.Context, listOpts rules.ListOpts) ([]rules.SecGroupRule, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "ListRules", ctx, listOpts)
-	ret0, _ := ret[0].([]rules.SecGroupRule)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// ListRules indicates an expected call of ListRules.
-func (mr *MockNetworkingMockRecorder) ListRules(ctx, listOpts any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRules", reflect.TypeOf((*MockNetworking)(nil).ListRules), ctx, listOpts)
 }
 
 // ListSecurityGroup mocks base method.
