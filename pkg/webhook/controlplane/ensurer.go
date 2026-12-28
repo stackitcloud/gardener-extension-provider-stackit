@@ -151,22 +151,12 @@ func (e *ensurer) EnsureMachineControllerManagerVPA(_ context.Context, _ gcontex
 }
 
 // EnsureKubeAPIServerDeployment ensures that the kube-apiserver deployment conforms to the provider requirements.
-func (e *ensurer) EnsureKubeAPIServerDeployment(ctx context.Context, gctx gcontext.GardenContext, newObj, _ *appsv1.Deployment) error {
+func (e *ensurer) EnsureKubeAPIServerDeployment(_ context.Context, _ gcontext.GardenContext, newObj, _ *appsv1.Deployment) error {
 	template := &newObj.Spec.Template
 	ps := &template.Spec
 
-	cluster, err := gctx.GetCluster(ctx)
-	if err != nil {
-		return err
-	}
-
-	k8sVersion, err := semver.NewVersion(cluster.Shoot.Spec.Kubernetes.Version)
-	if err != nil {
-		return err
-	}
-
 	if c := extensionswebhook.ContainerWithName(ps.Containers, "kube-apiserver"); c != nil {
-		ensureKubeAPIServerCommandLineArgs(c, k8sVersion)
+		ensureKubeAPIServerCommandLineArgs(c)
 	}
 
 	return nil
@@ -187,7 +177,7 @@ func (e *ensurer) EnsureKubeControllerManagerDeployment(_ context.Context, _ gco
 	return nil
 }
 
-func ensureKubeAPIServerCommandLineArgs(c *corev1.Container, _ *semver.Version) {
+func ensureKubeAPIServerCommandLineArgs(c *corev1.Container) {
 	c.Command = extensionswebhook.EnsureNoStringWithPrefix(c.Command, "--cloud-provider=")
 	c.Command = extensionswebhook.EnsureNoStringWithPrefix(c.Command, "--cloud-config=")
 }
@@ -199,51 +189,23 @@ func ensureKubeControllerManagerCommandLineArgs(c *corev1.Container) {
 }
 
 func ensureKubeControllerManagerLabels(t *corev1.PodTemplateSpec) {
-	// TODO: This can be removed in a future version.
-	delete(t.Labels, v1beta1constants.LabelNetworkPolicyToBlockedCIDRs)
-
 	delete(t.Labels, v1beta1constants.LabelNetworkPolicyToPublicNetworks)
 	delete(t.Labels, v1beta1constants.LabelNetworkPolicyToPrivateNetworks)
 }
 
-var (
-	etcSSLName        = "etc-ssl"
-	etcSSLVolumeMount = corev1.VolumeMount{
-		Name:      etcSSLName,
-		MountPath: "/etc/ssl",
-		ReadOnly:  true,
-	}
-	directoryOrCreate = corev1.HostPathDirectoryOrCreate
-	etcSSLVolume      = corev1.Volume{
-		Name: etcSSLName,
-		HostPath: &corev1.HostPathVolumeSource{
-			Path: "/etc/ssl",
-			Type: &directoryOrCreate,
-		},
-	}
-
-	usrShareCACertificatesName        = "usr-share-ca-certificates"
-	usrShareCACertificatesVolumeMount = corev1.VolumeMount{
-		Name:      usrShareCACertificatesName,
-		MountPath: "/usr/share/ca-certificates",
-		ReadOnly:  true,
-	}
-	usrShareCACertificatesVolume = corev1.Volume{
-		Name: usrShareCACertificatesName,
-		HostPath: &corev1.HostPathVolumeSource{
-			Path: "/usr/share/ca-certificates",
-		},
-	}
+const (
+	etcSSLName                 = "etc-ssl"
+	usrShareCACertificatesName = "usr-share-ca-certificates"
 )
 
 func ensureKubeControllerManagerVolumeMounts(c *corev1.Container) {
-	c.VolumeMounts = extensionswebhook.EnsureNoVolumeMountWithName(c.VolumeMounts, etcSSLVolumeMount.Name)
-	c.VolumeMounts = extensionswebhook.EnsureNoVolumeMountWithName(c.VolumeMounts, usrShareCACertificatesVolumeMount.Name)
+	c.VolumeMounts = extensionswebhook.EnsureNoVolumeMountWithName(c.VolumeMounts, etcSSLName)
+	c.VolumeMounts = extensionswebhook.EnsureNoVolumeMountWithName(c.VolumeMounts, usrShareCACertificatesName)
 }
 
 func ensureKubeControllerManagerVolumes(ps *corev1.PodSpec) {
-	ps.Volumes = extensionswebhook.EnsureNoVolumeWithName(ps.Volumes, etcSSLVolume.Name)
-	ps.Volumes = extensionswebhook.EnsureNoVolumeWithName(ps.Volumes, usrShareCACertificatesVolume.Name)
+	ps.Volumes = extensionswebhook.EnsureNoVolumeWithName(ps.Volumes, etcSSLName)
+	ps.Volumes = extensionswebhook.EnsureNoVolumeWithName(ps.Volumes, usrShareCACertificatesName)
 }
 
 // EnsureKubeletServiceUnitOptions ensures that the kubelet.service unit options conform to the provider requirements.
