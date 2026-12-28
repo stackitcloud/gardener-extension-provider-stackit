@@ -135,7 +135,6 @@ var (
 		Path:       filepath.Join(charts.InternalChartsPath, openstack.CloudProviderConfigName),
 		Objects: []*chart.Object{
 			{Type: &corev1.Secret{}, Name: openstack.CloudProviderConfigName},
-			{Type: &corev1.Secret{}, Name: openstack.CloudProviderDiskConfigName},
 			{Type: &corev1.Secret{}, Name: openstack.CloudProfileCASecretName},
 		},
 	}

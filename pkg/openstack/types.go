@@ -61,8 +61,6 @@ const (
 	CloudProfileCASecretName = "cloudprofile-ca-bundle"
 	// CloudProviderConfigName is the name of the secret containing the cloud provider config.
 	CloudProviderConfigName = "cloud-provider-config"
-	// CloudProviderDiskConfigName is the name of the secret containing the cloud provider config for disk/volume handling. It is used by kube-controller-manager.
-	CloudProviderDiskConfigName = "cloud-provider-disk-config"
 	// CloudProviderCSIDiskConfigName is the name of the secret containing the cloud provider config for disk/volume handling. It is used by csi-driver-controller.
 	CloudProviderCSIDiskConfigName = "cloud-provider-disk-config-csi"
 	// CloudProviderConfigDataKey is the key storing the cloud provider config as value in the cloud provider secret.
