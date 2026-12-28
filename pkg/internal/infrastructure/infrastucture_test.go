@@ -2,15 +2,11 @@ package infrastructure
 
 import (
 	"context"
-	"fmt"
 
-	"github.com/go-logr/logr"
-	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/loadbalancers"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"go.uber.org/mock/gomock"
-	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack/client/mocks"
 )
@@ -23,7 +19,6 @@ var _ = Describe("Infrastructure", func() {
 		routerID      string
 		defaultWorker = "10.0.0.0/16"
 		router        *routers.Router
-		clusterName   = "foo-bar"
 	)
 
 	BeforeEach(func() {
@@ -85,46 +80,5 @@ var _ = Describe("Infrastructure", func() {
 					nw.EXPECT().UpdateRoutesForRouter(ctx, []routers.Route{{NextHop: "10.11.2.0"}}, routerID).Return(router, nil)
 				}}, nil),
 		)
-	})
-
-	Context("Loadbalancer deletion", func() {
-		var (
-			lbclient *mocks.MockLoadbalancing
-			svcName  string
-			log      logr.Logger
-			subnetID string
-			lbs      []loadbalancers.LoadBalancer
-		)
-
-		BeforeEach(func() {
-			lbclient = mocks.NewMockLoadbalancing(ctrl)
-			svcName = "nginx"
-			log = logf.Log.WithName("bastion-test")
-			lbs = []loadbalancers.LoadBalancer{
-				{
-					ProvisioningStatus: "ACTIVE",
-					Name:               fmt.Sprintf("kube_service_%s_%s", clusterName, svcName),
-					VipSubnetID:        subnetID,
-					ID:                 "k8s",
-				},
-				{
-					ProvisioningStatus: "ACTIVE",
-					Name:               "baz",
-					ID:                 "not-k8s",
-				},
-			}
-		})
-
-		It("should delete all the kubernetes loadbalancers", func() {
-			lbclient.EXPECT().ListLoadbalancers(ctx, gomock.Any()).Return(lbs, nil)
-			lbclient.EXPECT().DeleteLoadbalancer(ctx, "k8s", loadbalancers.DeleteOpts{Cascade: true}).Return(nil)
-			// first call to Get will return active state
-			gomock.InOrder(
-				lbclient.EXPECT().GetLoadbalancer(ctx, "k8s").Return(&lbs[0], nil),
-				lbclient.EXPECT().GetLoadbalancer(ctx, "k8s").Return(nil, nil),
-			)
-			err := CleanupKubernetesLoadbalancers(ctx, log, lbclient, subnetID, clusterName)
-			Expect(err).ToNot(HaveOccurred())
-		})
 	})
 })

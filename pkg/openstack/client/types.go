@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-//go:generate mockgen -destination=mocks/client_mocks.go -package=mocks . Factory,FactoryFactory,Compute,DNS,Networking,Loadbalancing
+//go:generate mockgen -destination=mocks/client_mocks.go -package=mocks . Factory,FactoryFactory,Compute,Networking
 package client
 
 import (
@@ -12,8 +12,6 @@ import (
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/keypairs"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servergroups"
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/servers"
-	"github.com/gophercloud/gophercloud/v2/openstack/image/v2/images"
-	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/loadbalancers"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/floatingips"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/layer3/routers"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/groups"
@@ -30,33 +28,13 @@ type OpenstackClientFactory struct {
 	providerClient *gophercloud.ProviderClient
 }
 
-// StorageClient is a client for the Swift service.
-type StorageClient struct {
-	client *gophercloud.ServiceClient
-}
-
 // ComputeClient is a client for the Nova service.
 type ComputeClient struct {
 	client *gophercloud.ServiceClient
 }
 
-// DNSClient is a client for the Designate service.
-type DNSClient struct {
-	client *gophercloud.ServiceClient
-}
-
 // NetworkingClient is a client for the Neutron service.
 type NetworkingClient struct {
-	client *gophercloud.ServiceClient
-}
-
-// LoadbalancingClient is a client for Octavia service.
-type LoadbalancingClient struct {
-	client *gophercloud.ServiceClient
-}
-
-// ImageClient is a client for images
-type ImageClient struct {
 	client *gophercloud.ServiceClient
 }
 
@@ -66,19 +44,7 @@ type Option func(opts gophercloud.EndpointOpts) gophercloud.EndpointOpts
 // Factory is an interface for constructing OpenStack service clients.
 type Factory interface {
 	Compute(options ...Option) (Compute, error)
-	Storage(options ...Option) (Storage, error)
-	DNS(options ...Option) (DNS, error)
 	Networking(options ...Option) (Networking, error)
-	Loadbalancing(options ...Option) (Loadbalancing, error)
-	Images(options ...Option) (Images, error)
-}
-
-// Storage describes the operations of a client interacting with OpenStack's ObjectStorage service.
-// NOTE: DONE!
-type Storage interface {
-	DeleteObjectsWithPrefix(ctx context.Context, container, prefix string) error
-	CreateContainerIfNotExists(ctx context.Context, container string) error
-	DeleteContainerIfExists(ctx context.Context, container string) error
 }
 
 // Compute describes the operations of a client interacting with OpenStack's Compute service.
@@ -99,13 +65,6 @@ type Compute interface {
 	CreateKeyPair(ctx context.Context, name, publicKey string) (*keypairs.KeyPair, error)
 	GetKeyPair(ctx context.Context, name string) (*keypairs.KeyPair, error)
 	DeleteKeyPair(ctx context.Context, name string) error
-}
-
-// DNS describes the operations of a client interacting with OpenStack's DNS service.
-type DNS interface {
-	GetZones(ctx context.Context) (map[string]string, error)
-	CreateOrUpdateRecordSet(ctx context.Context, zoneID, name, recordType string, records []string, ttl int) error
-	DeleteRecordSet(ctx context.Context, zoneID, name, recordType string) error
 }
 
 // Networking describes the operations of a client interacting with OpenStack's Networking service.
@@ -158,22 +117,10 @@ type Networking interface {
 	AddTag(ctx context.Context, resourceType string, resourceID string, tag string) error
 }
 
-// Loadbalancing describes the operations of a client interacting with OpenStack's Octavia service.
-type Loadbalancing interface {
-	ListLoadbalancers(ctx context.Context, opts loadbalancers.ListOpts) ([]loadbalancers.LoadBalancer, error)
-	DeleteLoadbalancer(ctx context.Context, id string, opts loadbalancers.DeleteOpts) error
-	GetLoadbalancer(ctx context.Context, id string) (*loadbalancers.LoadBalancer, error)
-}
-
 // FactoryFactory creates instances of Factory.
 type FactoryFactory interface {
 	// NewFactory creates a new instance of Factory for the given Openstack credentials.
 	NewFactory(ctx context.Context, credentials *openstack.Credentials) (Factory, error)
-}
-
-// Images describes the operations of a client interacting with images
-type Images interface {
-	ListImages(ctx context.Context, opts images.ListOpts) ([]images.Image, error)
 }
 
 // FactoryFactoryFunc is a function that implements FactoryFactory.
