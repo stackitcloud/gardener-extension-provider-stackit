@@ -411,7 +411,7 @@ func (vp *valuesProvider) GetConfigChartValues(
 
 	var osCredentials *openstack.Credentials
 	if !isSTACKITOnly(cluster, controlPlaneConfig) {
-		osCredentials, err = openstack.GetCredentials(ctx, vp.client, cp.Spec.SecretRef, false)
+		osCredentials, err = openstack.GetCredentials(ctx, vp.client, cp.Spec.SecretRef)
 		if err != nil {
 			return nil, fmt.Errorf("could not get service account from secret '%s/%s': %w", cp.Spec.SecretRef.Namespace, cp.Spec.SecretRef.Name, err)
 		}
@@ -611,7 +611,7 @@ func (vp *valuesProvider) GetStorageClassesChartValues(
 }
 
 func (vp *valuesProvider) getCredentials(ctx context.Context, cp *extensionsv1alpha1.ControlPlane) (*openstack.Credentials, error) {
-	return openstack.GetCredentials(ctx, vp.client, cp.Spec.SecretRef, false)
+	return openstack.GetCredentials(ctx, vp.client, cp.Spec.SecretRef)
 }
 
 func (vp *valuesProvider) getSTACKITCredentials(ctx context.Context, cp *extensionsv1alpha1.ControlPlane) (*stackit.Credentials, error) {

@@ -76,7 +76,7 @@ func (a *actuator) delete(ctx context.Context, log logr.Logger, infra *extension
 	// controller together with the old openstack mcm (at least temporarily).
 
 	// Mainly the OS Client fetches the Subnet, External Network and creates the SSH Keypair for the MCM to work properly.
-	if credentials, _ := openstackutils.GetCredentials(ctx, a.client, infra.Spec.SecretRef, false); credentials != nil {
+	if credentials, _ := openstackutils.GetCredentials(ctx, a.client, infra.Spec.SecretRef); credentials != nil {
 		clientFactory, err = openstackclient.NewOpenstackClientFromCredentials(ctx, credentials)
 		if err != nil {
 			return err
