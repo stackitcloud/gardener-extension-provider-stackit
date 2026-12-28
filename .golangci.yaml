@@ -21,6 +21,7 @@ linters:
     - staticcheck
     - unconvert
     - unparam
+    - unused
     - whitespace
   settings:
     importas:
