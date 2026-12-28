@@ -40,10 +40,6 @@ func InformOnWaiting(log logr.Logger, period time.Duration, message string, keys
 	return w
 }
 
-func (w *waiter) UpdateMessage(message string) {
-	w.message.Store(message)
-}
-
 func (w *waiter) run() {
 	w.ticker = time.NewTicker(w.period)
 	defer w.ticker.Stop()
