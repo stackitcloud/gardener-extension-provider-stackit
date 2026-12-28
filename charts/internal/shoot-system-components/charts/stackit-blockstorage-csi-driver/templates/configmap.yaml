@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.prefix }}-cloud-provider-config
+  name: {{ .Values.prefix }}-node-cloud-provider-config
   namespace: kube-system
 data:
   cloud.yaml: |-

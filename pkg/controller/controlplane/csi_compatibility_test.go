@@ -180,6 +180,10 @@ var _ = Describe("CompatCSICompatibilityHandler", func() {
 				Expect(found).To(BeTrue(), "stackit-csi-liveness-probe container not found")
 				Expect(livenessContainer.Args).To(ContainElement("--health-port=9809"))
 
+				cm := getConfigMapFromSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatSeedChartName)
+				Expect(cm.Name).To(Equal("stackit-compatibility-controller-cloud-provider-config"))
+				Expect(findCloudProviderConfigMapVolumeName(&deployment.Spec.Template.Spec)).To(Equal("stackit-compatibility-controller-cloud-provider-config"))
+
 				Expect(deploymentExistsInSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatSeedChartName, "stackit-compatibility-csi-snapshot-controller")).To(BeFalse())
 			})
 		})
@@ -211,6 +215,10 @@ var _ = Describe("CompatCSICompatibilityHandler", func() {
 				livenessContainer, found := findContainerInPod(&deployment.Spec.Template.Spec, "stackit-csi-liveness-probe")
 				Expect(found).To(BeTrue(), "stackit-csi-liveness-probe container not found")
 				Expect(livenessContainer.Args).To(ContainElement("--health-port=9809"))
+
+				cm := getConfigMapFromSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatSeedChartName)
+				Expect(cm.Name).To(Equal("stackit-compatibility-controller-cloud-provider-config"))
+				Expect(findCloudProviderConfigMapVolumeName(&deployment.Spec.Template.Spec)).To(Equal("stackit-compatibility-controller-cloud-provider-config"))
 
 				Expect(deploymentExistsInSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatSeedChartName, "stackit-compatibility-csi-snapshot-controller")).To(BeFalse())
 			})
@@ -310,6 +318,10 @@ var _ = Describe("CompatCSICompatibilityHandler", func() {
 
 				Expect(ds.Spec.Template.Annotations).To(HaveKeyWithValue("node.gardener.cloud/wait-for-csi-node-openstack", openstack.CSIStorageProvisioner))
 				Expect(ds.Spec.Template.Annotations).NotTo(HaveKey("node.gardener.cloud/wait-for-csi-node-stackit"))
+
+				cm := getConfigMapFromSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatShootChartName)
+				Expect(cm.Name).To(Equal("stackit-compatibility-node-cloud-provider-config"))
+				Expect(findCloudProviderConfigMapVolumeName(&ds.Spec.Template.Spec)).To(Equal("stackit-compatibility-node-cloud-provider-config"))
 			})
 		})
 
@@ -351,6 +363,10 @@ var _ = Describe("CompatCSICompatibilityHandler", func() {
 
 				Expect(ds.Spec.Template.Annotations).To(HaveKeyWithValue("node.gardener.cloud/wait-for-csi-node-openstack", openstack.CSIStorageProvisioner))
 				Expect(ds.Spec.Template.Annotations).NotTo(HaveKey("node.gardener.cloud/wait-for-csi-node-stackit"))
+
+				cm := getConfigMapFromSecret(ctx, fakeClient, namespace, "managedresource-"+csiCompatShootChartName)
+				Expect(cm.Name).To(Equal("stackit-compatibility-node-cloud-provider-config"))
+				Expect(findCloudProviderConfigMapVolumeName(&ds.Spec.Template.Spec)).To(Equal("stackit-compatibility-node-cloud-provider-config"))
 			})
 		})
 	})
@@ -454,4 +470,37 @@ func findContainerInPod(podSpec *corev1.PodSpec, name string) (*corev1.Container
 		}
 	}
 	return nil, false
+}
+
+func getConfigMapFromSecret(ctx context.Context, fakeClient client.Client, namespace string, secretNamePrefix string) *corev1.ConfigMap {
+	GinkgoHelper()
+	secretList := &corev1.SecretList{}
+	Expect(fakeClient.List(ctx, secretList, client.InNamespace(namespace))).To(Succeed())
+	for _, s := range secretList.Items {
+		if !strings.HasPrefix(s.Name, secretNamePrefix) {
+			continue
+		}
+		for _, data := range s.Data {
+			for doc := range bytes.SplitSeq(data, []byte("\n---")) {
+				if bytes.Contains(doc, []byte("kind: ConfigMap")) {
+					cm := &corev1.ConfigMap{}
+					Expect(yaml.Unmarshal(doc, cm)).To(Succeed())
+					return cm
+				}
+			}
+		}
+	}
+	Fail(fmt.Sprintf("ConfigMap not found in secret with prefix %s", secretNamePrefix))
+	return nil
+}
+
+func findCloudProviderConfigMapVolumeName(podSpec *corev1.PodSpec) string {
+	GinkgoHelper()
+	for _, v := range podSpec.Volumes {
+		if v.Name == "cloud-provider-config" && v.ConfigMap != nil {
+			return v.ConfigMap.Name
+		}
+	}
+	Fail(`ConfigMap volume "cloud-provider-config" not found in pod spec`)
+	return ""
 }

@@ -5,6 +5,7 @@
 package controlplane
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	gardencorev1beta1 "github.com/gardener/gardener/pkg/apis/core/v1beta1"
 	v1beta1constants "github.com/gardener/gardener/pkg/apis/core/v1beta1/constants"
 	extensionsv1alpha1 "github.com/gardener/gardener/pkg/apis/extensions/v1alpha1"
+	"github.com/gardener/gardener/pkg/chartrenderer"
 	gardenerutils "github.com/gardener/gardener/pkg/utils"
 	"github.com/gardener/gardener/pkg/utils/chart"
 	secretutils "github.com/gardener/gardener/pkg/utils/secrets"
@@ -23,18 +25,23 @@ import (
 	testutils "github.com/gardener/gardener/pkg/utils/test"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
+	"k8s.io/apimachinery/pkg/version"
 	vpaautoscalingv1 "k8s.io/autoscaler/vertical-pod-autoscaler/pkg/apis/autoscaling.k8s.io/v1"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/client/interceptor"
+	"sigs.k8s.io/yaml"
 
+	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/imagevector"
 	stackitv1alpha1 "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/v1alpha1"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/feature"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack"
@@ -980,6 +987,118 @@ var _ = Describe("ValuesProvider fake client", func() {
 			true,
 		),
 	)
+
+	Describe("STACKIT CSI chart rendering", func() {
+		type renderedObjectKey struct {
+			apiVersion string
+			kind       string
+			namespace  string
+			name       string
+		}
+
+		parseManifestObjects := func(manifest []byte) map[renderedObjectKey][]byte {
+			GinkgoHelper()
+			objects := make(map[renderedObjectKey][]byte)
+			for rawDoc := range bytes.SplitSeq(manifest, []byte("\n---")) {
+				doc := bytes.TrimSpace(rawDoc)
+				if len(doc) == 0 {
+					continue
+				}
+				var obj unstructured.Unstructured
+				Expect(yaml.Unmarshal(doc, &obj)).To(Succeed())
+				if obj.GetKind() == "" {
+					continue
+				}
+				key := renderedObjectKey{
+					apiVersion: obj.GetAPIVersion(),
+					kind:       obj.GetKind(),
+					namespace:  obj.GetNamespace(),
+					name:       obj.GetName(),
+				}
+				Expect(objects).NotTo(HaveKey(key), "duplicate object %+v in rendered chart", key)
+				objects[key] = doc
+			}
+			return objects
+		}
+
+		DescribeTable("renders distinct CSI controller and node ConfigMaps without collisions",
+			func(seedNamespace string) {
+				cp, cluster, providerSecret, _ := seedReadyControlPlane(ctx, c)
+				shootVersion := cluster.Shoot.Spec.Kubernetes.Version
+
+				cpValues, err := vp.GetControlPlaneChartValues(ctx, cp, cluster, secretsManager, checksumsFor(providerSecret), false)
+				Expect(err).NotTo(HaveOccurred())
+
+				shootValues, err := vp.GetControlPlaneShootChartValues(ctx, cp, cluster, secretsManager, map[string]string{})
+				Expect(err).NotTo(HaveOccurred())
+
+				renderer := chartrenderer.NewWithServerVersion(&version.Info{GitVersion: "v" + shootVersion})
+
+				_, seedManifest, err := controlPlaneChart.Render(renderer, seedNamespace, imagevector.ImageVector(), shootVersion, shootVersion, cpValues)
+				Expect(err).NotTo(HaveOccurred())
+
+				_, shootManifest, err := controlPlaneShootChart.Render(renderer, metav1.NamespaceSystem, imagevector.ImageVector(), shootVersion, shootVersion, shootValues)
+				Expect(err).NotTo(HaveOccurred())
+
+				seedObjects := parseManifestObjects(seedManifest)
+				shootObjects := parseManifestObjects(shootManifest)
+
+				for key := range shootObjects {
+					Expect(seedObjects).NotTo(HaveKey(key), "resource %+v collides between seed-controlplane and shoot-system-components", key)
+				}
+
+				expectedControllerCMName := CSIStackitPrefix + "-controller-" + openstack.CloudProviderConfigName
+				expectedNodeCMName := CSIStackitPrefix + "-node-" + openstack.CloudProviderConfigName
+
+				controllerCMRaw, ok := seedObjects[renderedObjectKey{
+					apiVersion: "v1",
+					kind:       "ConfigMap",
+					namespace:  seedNamespace,
+					name:       expectedControllerCMName,
+				}]
+				Expect(ok).To(BeTrue(), "expected controller ConfigMap %s/%s to be rendered", seedNamespace, expectedControllerCMName)
+				var controllerCM corev1.ConfigMap
+				Expect(yaml.Unmarshal(controllerCMRaw, &controllerCM)).To(Succeed())
+				Expect(controllerCM.Data["cloud.yaml"]).To(ContainSubstring(`projectId: "foo"`))
+
+				controllerDeployRaw, ok := seedObjects[renderedObjectKey{
+					apiVersion: "apps/v1",
+					kind:       "Deployment",
+					namespace:  seedNamespace,
+					name:       CSIStackitPrefix + "-csi-driver-controller",
+				}]
+				Expect(ok).To(BeTrue())
+				var controllerDeploy appsv1.Deployment
+				Expect(yaml.Unmarshal(controllerDeployRaw, &controllerDeploy)).To(Succeed())
+				Expect(findCloudProviderConfigMapVolumeName(&controllerDeploy.Spec.Template.Spec)).To(Equal(expectedControllerCMName))
+
+				nodeCMRaw, ok := shootObjects[renderedObjectKey{
+					apiVersion: "v1",
+					kind:       "ConfigMap",
+					namespace:  metav1.NamespaceSystem,
+					name:       expectedNodeCMName,
+				}]
+				Expect(ok).To(BeTrue(), "expected node ConfigMap %s/%s to be rendered", metav1.NamespaceSystem, expectedNodeCMName)
+				var nodeCM corev1.ConfigMap
+				Expect(yaml.Unmarshal(nodeCMRaw, &nodeCM)).To(Succeed())
+				Expect(nodeCM.Data["cloud.yaml"]).To(ContainSubstring("rescanOnResize: true"))
+				Expect(nodeCM.Data["cloud.yaml"]).NotTo(ContainSubstring("projectId"))
+
+				nodeDSRaw, ok := shootObjects[renderedObjectKey{
+					apiVersion: "apps/v1",
+					kind:       "DaemonSet",
+					namespace:  metav1.NamespaceSystem,
+					name:       CSIStackitPrefix + "-csi-driver-node",
+				}]
+				Expect(ok).To(BeTrue())
+				var nodeDS appsv1.DaemonSet
+				Expect(yaml.Unmarshal(nodeDSRaw, &nodeDS)).To(Succeed())
+				Expect(findCloudProviderConfigMapVolumeName(&nodeDS.Spec.Template.Spec)).To(Equal(expectedNodeCMName))
+			},
+			Entry("for hosted shoots (seed namespace differs from kube-system)", namespace),
+			Entry("for self-hosted shoots (both charts reconcile into kube-system)", metav1.NamespaceSystem),
+		)
+	})
 })
 
 type noopCSICompatibilityHandler struct{}

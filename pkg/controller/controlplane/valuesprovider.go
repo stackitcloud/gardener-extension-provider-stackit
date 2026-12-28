@@ -200,7 +200,7 @@ var (
 					// csi-driver-controller
 					{Type: &appsv1.Deployment{}, Name: CSIStackitPrefix + "-csi-driver-controller"},
 					{Type: &vpaautoscalingv1.VerticalPodAutoscaler{}, Name: CSIStackitPrefix + "-csi-driver-vpa"},
-					{Type: &corev1.Secret{}, Name: CSIStackitPrefix + "-cloud-provider-config"},
+					{Type: &corev1.ConfigMap{}, Name: CSIStackitPrefix + "-controller-" + openstack.CloudProviderConfigName},
 					// csi-snapshot-controller
 					{Type: &appsv1.Deployment{}, Name: CSIStackitPrefix + "-csi-snapshot-controller"},
 					{Type: &vpaautoscalingv1.VerticalPodAutoscaler{}, Name: CSIStackitPrefix + "-csi-snapshot-controller-vpa"},
@@ -255,7 +255,7 @@ var (
 					{Type: &appsv1.DaemonSet{}, Name: fmt.Sprintf("%s-csi-driver-node", CSIStackitPrefix)},
 					{Type: &storagev1.CSIDriver{}, Name: openstack.CSISTACKITStorageProvisioner},
 					{Type: &corev1.ServiceAccount{}, Name: fmt.Sprintf("%s-csi-driver-node", CSIStackitPrefix)},
-					{Type: &corev1.Secret{}, Name: fmt.Sprintf("%s-%s", CSIStackitPrefix, openstack.CloudProviderConfigName)},
+					{Type: &corev1.ConfigMap{}, Name: fmt.Sprintf("%s-node-%s", CSIStackitPrefix, openstack.CloudProviderConfigName)},
 					{Type: &rbacv1.ClusterRole{}, Name: fmt.Sprintf("%s:%s", CSIStackitPrefix, openstack.CSIDriverName)},
 					{Type: &rbacv1.ClusterRoleBinding{}, Name: fmt.Sprintf("%s:%s", CSIStackitPrefix, openstack.CSIDriverName)},
 					// csi-provisioner
