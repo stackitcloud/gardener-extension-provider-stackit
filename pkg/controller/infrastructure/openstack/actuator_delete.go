@@ -48,7 +48,7 @@ func (a *actuator) delete(ctx context.Context, log logr.Logger, infra *extension
 		return err
 	}
 
-	credentials, err := openstackutils.GetCredentials(ctx, a.client, infra.Spec.SecretRef, false)
+	credentials, err := openstackutils.GetCredentials(ctx, a.client, infra.Spec.SecretRef)
 	if err != nil {
 		return fmt.Errorf("could not get Openstack credentials: %w", err)
 	}

@@ -31,31 +31,10 @@ const (
 	ApplicationCredentialName = "applicationCredentialName"
 	// ApplicationCredentialSecret is a constant for the key in a cloud provider secret and backup secret that holds the OpenStack application credential secret.
 	ApplicationCredentialSecret = "applicationCredentialSecret"
-	// Region is a constant for the key in a backup secret that holds the Openstack region.
-	Region = "region"
 	// Insecure is a constant for the key in a cloud provider secret that configures whether the OpenStack client verifies the server's certificate.
 	Insecure = "insecure"
 	// CACert is a constant for the key in a cloud provider secret that configures the CA bundle used to verify the server's certificate.
 	CACert = "caCert"
-
-	// DNSAuthURL is a constant for the key in a DNS secret that holds the OpenStack auth url.
-	DNSAuthURL = "OS_AUTH_URL"
-	// DNSDomainName is a constant for the key in a DNS secret that holds the OpenStack domain name.
-	DNSDomainName = "OS_DOMAIN_NAME"
-	// DNSTenantName is a constant for the key in a DNS secret that holds the OpenStack tenant name.
-	DNSTenantName = "OS_PROJECT_NAME"
-	// DNSUserName is a constant for the key in a DNS secret that holds the OpenStack username.
-	DNSUserName = "OS_USERNAME"
-	// DNSPassword is a constant for the key in a DNS secret that holds the OpenStack password.
-	DNSPassword = "OS_PASSWORD"
-	// DNSApplicationCredentialID is a constant for the key in a DNS secret hat holds the OpenStack application credential id.
-	DNSApplicationCredentialID = "OS_APPLICATION_CREDENTIAL_ID"
-	// DNSApplicationCredentialName is a constant for the key in a DNS secret  that holds the OpenStack application credential name.
-	DNSApplicationCredentialName = "OS_APPLICATION_CREDENTIAL_NAME"
-	// DNSApplicationCredentialSecret is a constant for the key in a DNS secret  that holds the OpenStack application credential secret.
-	DNSApplicationCredentialSecret = "OS_APPLICATION_CREDENTIAL_SECRET"
-	// DNSCABundle is a constant for the key in a DNS secret that holds the Openstack CA Bundle for the KeyStone server.
-	DNSCABundle = "OS_CACERT"
 
 	// CloudProfileCASecretName is the name of the secret containing the CloudPorifle caBundle
 	CloudProfileCASecretName = "cloudprofile-ca-bundle"
@@ -67,8 +46,6 @@ const (
 	CloudProviderCSIDiskConfigName = "cloud-provider-disk-config-csi"
 	// CloudProviderConfigDataKey is the key storing the cloud provider config as value in the cloud provider secret.
 	CloudProviderConfigDataKey = "cloudprovider.conf"
-	// CloudProviderConfigKeyStoneCAKey is the key storing the KeyStone CA bundle.
-	CloudProviderConfigKeyStoneCAKey = "keystone-ca.crt"
 	// CloudControllerManagerName is a constant for the name of the CloudController deployed by the worker controller. (openstack)
 	CloudControllerManagerName = "cloud-controller-manager"
 	// STACKITCloudControllerManagerName is a constant for the name of the CloudController deployed by the worker controller. (stackit)
@@ -101,9 +78,6 @@ const (
 	CSIResizerName = "csi-resizer"
 	// CSISnapshotControllerName is a constant for the name of the csi-snapshot-controller component.
 	CSISnapshotControllerName = "csi-snapshot-controller"
-	// CSISnapshotValidationName is the constant for the name of the csi-snapshot-validation-webhook component.
-	// TODO: Remove once all snapshot validation webhook have been cleaned up
-	CSISnapshotValidationName = "csi-snapshot-validation"
 	// CSIStorageProvisioner is a constant with the storage provisioner name which is used in storageclasses.
 	CSIStorageProvisioner = "cinder.csi.openstack.org"
 	// CSISTACKITStorageProvisioner is a constant with the storage provisioner name which is used in storageclasses.

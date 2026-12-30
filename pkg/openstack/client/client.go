@@ -10,13 +10,10 @@ import (
 	"crypto/x509"
 	"fmt"
 	"net/http"
-	"strings"
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack"
 	"github.com/gophercloud/utils/v2/openstack/clientconfig"
-	corev1 "k8s.io/api/core/v1"
-	"sigs.k8s.io/controller-runtime/pkg/client"
 
 	os "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack"
 )
@@ -89,42 +86,12 @@ func NewOpenstackClientFromCredentials(ctx context.Context, credentials *os.Cred
 	}, nil
 }
 
-// NewOpenStackClientFromSecretRef returns a Factory implementation that can be used to create clients for OpenStack services.
-// The credentials are fetched from the Kubernetes secret referenced by <secretRef>.
-func NewOpenStackClientFromSecretRef(ctx context.Context, c client.Client, secretRef corev1.SecretReference, keyStoneURL *string) (Factory, error) {
-	creds, err := os.GetCredentials(ctx, c, secretRef, false)
-	if err != nil {
-		return nil, err
-	}
-
-	if len(strings.TrimSpace(creds.AuthURL)) == 0 && keyStoneURL != nil {
-		creds.AuthURL = *keyStoneURL
-	}
-	return NewOpenstackClientFromCredentials(ctx, creds)
-}
-
 // WithRegion returns an Option that can modify the region a client targets.
 func WithRegion(region string) Option {
 	return func(opts gophercloud.EndpointOpts) gophercloud.EndpointOpts {
 		opts.Region = region
 		return opts
 	}
-}
-
-// Storage returns a Storage client. The client uses Swift v1 API for issuing calls.
-func (oc *OpenstackClientFactory) Storage(options ...Option) (Storage, error) {
-	eo := gophercloud.EndpointOpts{}
-	for _, opt := range options {
-		eo = opt(eo)
-	}
-	storageClient, err := openstack.NewObjectStorageV1(oc.providerClient, eo)
-	if err != nil {
-		return nil, err
-	}
-
-	return &StorageClient{
-		client: storageClient,
-	}, nil
 }
 
 // Compute returns a Compute client. The client uses Nova v2 API for issuing calls.
@@ -144,23 +111,6 @@ func (oc *OpenstackClientFactory) Compute(options ...Option) (Compute, error) {
 	}, nil
 }
 
-// DNS returns a DNS client. The client uses Designate v2 API for issuing calls.
-func (oc *OpenstackClientFactory) DNS(options ...Option) (DNS, error) {
-	eo := gophercloud.EndpointOpts{}
-	for _, opt := range options {
-		eo = opt(eo)
-	}
-
-	client, err := openstack.NewDNSV2(oc.providerClient, eo)
-	if err != nil {
-		return nil, err
-	}
-
-	return &DNSClient{
-		client: client,
-	}, nil
-}
-
 // Networking returns a Networking client. The client uses Neutron v2 API for issuing calls.
 func (oc *OpenstackClientFactory) Networking(options ...Option) (Networking, error) {
 	eo := gophercloud.EndpointOpts{}
@@ -174,40 +124,6 @@ func (oc *OpenstackClientFactory) Networking(options ...Option) (Networking, err
 	}
 
 	return &NetworkingClient{
-		client: client,
-	}, nil
-}
-
-// Loadbalancing creates a Loadbalancing client.
-func (oc *OpenstackClientFactory) Loadbalancing(options ...Option) (Loadbalancing, error) {
-	eo := gophercloud.EndpointOpts{}
-	for _, opt := range options {
-		eo = opt(eo)
-	}
-
-	client, err := openstack.NewLoadBalancerV2(oc.providerClient, eo)
-	if err != nil {
-		return nil, err
-	}
-
-	return &LoadbalancingClient{
-		client: client,
-	}, nil
-}
-
-// Images creates a Images client
-func (oc *OpenstackClientFactory) Images(options ...Option) (Images, error) {
-	eo := gophercloud.EndpointOpts{}
-	for _, opt := range options {
-		eo = opt(eo)
-	}
-
-	client, err := openstack.NewImageV2(oc.providerClient, eo)
-	if err != nil {
-		return nil, err
-	}
-
-	return &ImageClient{
 		client: client,
 	}, nil
 }

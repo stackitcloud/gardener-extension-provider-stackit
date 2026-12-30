@@ -54,7 +54,7 @@ func (c *configValidator) Validate(ctx context.Context, infra *extensionsv1alpha
 	}
 
 	// Create openstack networking client
-	credentials, err := openstack.GetCredentials(ctx, c.client, infra.Spec.SecretRef, false)
+	credentials, err := openstack.GetCredentials(ctx, c.client, infra.Spec.SecretRef)
 	if err != nil {
 		allErrs = append(allErrs, field.InternalError(nil, fmt.Errorf("could not get Openstack credentials: %+v", err)))
 		return allErrs

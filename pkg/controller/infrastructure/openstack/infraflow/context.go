@@ -89,7 +89,6 @@ type FlowContext struct {
 	nodesCIDR          *string
 	dnsNameservers     *[]string
 	networking         osclient.Networking
-	loadbalancing      osclient.Loadbalancing
 	access             access.NetworkingAccess
 	compute            osclient.Compute
 	stackitLB          stackitclient.LoadBalancingClient
