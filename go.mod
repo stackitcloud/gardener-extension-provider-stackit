@@ -34,7 +34,6 @@ require (
 	github.com/stackitcloud/stackit-sdk-go/services/loadbalancer v1.18.1
 	github.com/stackitcloud/stackit-sdk-go/services/resourcemanager v0.28.4
 	github.com/stackitcloud/stackit-sdk-go/services/serviceaccount v0.22.4
-	go.uber.org/atomic v1.12.0
 	go.uber.org/mock v0.6.0
 	k8s.io/api v0.37.4
 	k8s.io/apiextensions-apiserver v0.37.4

@@ -16,7 +16,6 @@ import (
 	stackitv1alpha1 "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/apis/stackit/v1alpha1"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/controller/infrastructure/openstack/infraflow/access"
 	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/controller/infrastructure/openstack/infraflow/shared"
-	"github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/feature"
 	infrainternal "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/internal/infrastructure"
 	osclient "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/openstack/client"
 	stackitclient "github.com/stackitcloud/gardener-extension-provider-stackit/v2/pkg/stackit/client"
@@ -76,7 +75,6 @@ type FlowContext struct {
 	stackitALB              stackitclient.ApplicationLoadBalancingClient
 	stackitALBCert          stackitclient.ApplicationLoadBalancerCertificateClient
 	iaasClient              stackitclient.IaaSClient
-	hasStackitMCM           bool
 	hasOpenStackCredentials bool
 	technicalID             string
 
@@ -121,7 +119,6 @@ func NewFlowContext(ctx context.Context, opts Opts) (*FlowContext, error) {
 		stackitALB:              opts.StackitALB,
 		stackitALBCert:          opts.StackitALBCert,
 		iaasClient:              opts.IaaSClient,
-		hasStackitMCM:           feature.UseStackitMachineControllerManager(opts.Cluster),
 		hasOpenStackCredentials: opts.UseOpenStackClient,
 		technicalID:             opts.Cluster.Shoot.Status.TechnicalID,
 	}

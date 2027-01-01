@@ -11,27 +11,9 @@ import (
 	utilsnet "k8s.io/utils/net"
 )
 
-// IsEmptyString checks whether a string is empty
-func IsEmptyString(s *string) bool {
-	return s == nil || *s == ""
-}
-
 // IsStringPtrValueEqual checks whether the value of string pointer `a` is equal to value of string `b`.
 func IsStringPtrValueEqual(a *string, b string) bool {
 	return a != nil && *a == b
-}
-
-// StringEqual compares to strings
-func StringEqual(a, b *string) bool {
-	return a == b || (a != nil && b != nil && *a == *b)
-}
-
-// SetStringValue sets an optional string value in a string map
-// if the value is defined and not empty
-func SetStringValue(values map[string]any, key string, value *string) {
-	if !IsEmptyString(value) {
-		values[key] = *value
-	}
 }
 
 // SimpleMatch returns whether the given pattern matches the given text.

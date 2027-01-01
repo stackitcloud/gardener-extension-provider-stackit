@@ -66,17 +66,12 @@ type BasicFlowContext struct {
 
 	span      bool
 	persistFn flow.TaskFn
-
-	lastPersistedGeneration int64
-	lastPersistedAt         time.Time
-	PersistInterval         time.Duration
 }
 
 // NewBasicFlowContext creates a new `BasicFlowContext`.
 func NewBasicFlowContext() *BasicFlowContext {
 	flowContext := &BasicFlowContext{
-		PersistInterval: 10 * time.Second,
-		timer:           DefaultTimer,
+		timer: DefaultTimer,
 	}
 	return flowContext
 }
@@ -159,7 +154,6 @@ func (c *BasicFlowContext) wrapTaskFn(flowName, taskName string, fn flow.TaskFn)
 		}
 
 		w := InformOnWaiting(log, defaultInformerPeriod, fmt.Sprintf("still trying to [%s]...", taskName))
-		ctx = w.IntoContext(ctx)
 		defer w.Done()
 
 		var beforeTS time.Time
